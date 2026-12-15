@@ -1,0 +1,124 @@
+/* EquiTrack tokens — extends the EquiSuite house system.
+   Base tokens are the EquiSuite house system (brand blue, cool slate neutrals,
+   8px controls, 12px cards). Use these variables everywhere; never hard-code
+   a colour in a component. EquiTrack additions marked "ET:" below. */
+
+:root {
+  /* ═══ EquiSuite house tokens (verbatim) ═══ */
+  --blue-50: #eef2fb;
+  --blue-100: #dbe3f6;
+  --blue-200: #b9c8ee;
+  --blue-300: #8ea5e2;
+  --blue-400: #5f7dd2;
+  --blue-500: #3c5cc0;
+  --blue-600: #2745a6;
+  --blue-700: #1c3488;
+  --blue-800: #172a6c;
+  --blue-900: #132257;
+
+  --gray-50: #f7f8fb;
+  --gray-100: #eff1f6;
+  --gray-200: #e1e5ed;
+  --gray-300: #c9cfdb;
+  --gray-400: #6b7890;
+  --gray-500: #4b5870;
+  --gray-600: #3d485c;
+  --gray-700: #2e3748;
+  --gray-800: #1f2634;
+  --gray-900: #121824;
+
+  --red-50: #fdeeee;
+  --red-600: #c22727;
+  --red-700: #a11d1d;
+  --green-50: #eaf6ee;
+  --green-700: #17693a;
+  --amber-50: #fdf4e1;
+  --amber-900: #6b4405;
+
+  --warning-bg: var(--red-50);
+  --warning-border: #f3c7c7;
+  --warning-fg: var(--red-700);
+
+  /* Tones */
+  --tone-blue-bg: #e6ebf8;    --tone-blue-fg: #1c3488;
+  --tone-green-bg: #dff1ea;   --tone-green-fg: #17694f;
+  --tone-amber-bg: #fbecd3;   --tone-amber-fg: #a04c08;
+  --tone-red-bg: #fbe1e4;     --tone-red-fg: #a61b3c;
+  --tone-purple-bg: #ece4f8;  --tone-purple-fg: #5a2ea6;
+  --tone-slate-bg: #e6e9f0;   --tone-slate-fg: #3d485c;
+  --tone-teal-bg: #d9f2f0;    --tone-teal-fg: #0f6660;
+  --tone-pink-bg: #fbe3f0;    --tone-pink-fg: #9c1d62;
+  --tone-indigo-bg: #e3e4fb;  --tone-indigo-fg: #3b3fa8;
+  --tone-cyan-bg: #dbf0fa;    --tone-cyan-fg: #0b5c7d;
+  --tone-orange-bg: #fde5d6;  --tone-orange-fg: #a33f0b;
+  --tone-brown-bg: #efe6dd;   --tone-brown-fg: #6b4a2e;
+
+  /* Roles */
+  --bg: #eef0f6;
+  --topbar-bg: #1a2260;
+  --surface: #ffffff;
+  --text: var(--gray-900);
+  --text-muted: var(--gray-500);
+  --border: var(--gray-200);
+  --border-strong: var(--gray-300);
+  --accent: var(--blue-700);
+  --accent-hover: var(--blue-800);
+  --focus: var(--blue-600);
+
+  /* Type */
+  --font-display: 'DM Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+
+  /* Shape and elevation */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --shadow-popover: 0 10px 30px rgb(18 24 36 / 0.14), 0 2px 6px rgb(18 24 36 / 0.08);
+
+  /* Layout */
+  --topbar-height: 52px;
+  --control-height: 34px;
+  --duration: 180ms;
+
+  /* ═══ ET: EquiTrack additions ═══ */
+
+  --surface-alt: var(--gray-50);
+  --surface-hover: var(--gray-100);
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-fg: #ffffff;
+  --danger: var(--red-700);
+  --danger-bg: var(--red-50);
+  --success: var(--green-700);
+  --success-bg: var(--green-50);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgb(18 24 36 / 0.06);
+  --shadow-md: var(--shadow-popover);
+  --shadow-lg: var(--shadow-popover);
+
+  --content-max-width: 1280px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-height: 40px;
+  }
+}

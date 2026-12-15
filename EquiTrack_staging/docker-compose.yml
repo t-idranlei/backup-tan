@@ -1,0 +1,81 @@
+services:
+  db:
+    image: mysql:8
+    container_name: equitrack-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3309:3306"
+    volumes:
+      - equitrack_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: equitrack-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DIALECT: mysql
+      JWT_SECRET: ${JWT_SECRET}
+      AUTH_DEV_BYPASS: ${AUTH_DEV_BYPASS:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      PORT: 7550
+      # OLLAMA_BASE_URL: ${OLLAMA_BASE_URL}
+      # AI_MODEL: ${AI_MODEL}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-5}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-200}
+      EMAIL_API_URL: ${EMAIL_API_URL}
+      EMAIL_API_KEY: ${EMAIL_API_KEY}
+      EMAIL_API_TIMEOUT_MS: ${EMAIL_API_TIMEOUT_MS:-8000}
+    ports:
+      - "7550:7550"
+    volumes:
+      - ./backend:/app
+      # Keep the image's node_modules inside the container. Loading them through the
+      # Windows bind mount made startup take ~35s. After changing package.json, rebuild:
+      #   docker compose --env-file .env.docker up -d --build -V backend
+      - /app/node_modules
+      - ./backend/uploads:/app/uploads
+    # File-change events don't cross the Windows bind mount; poll src/ once a second
+    # (the 100ms default burns CPU on this mount).
+    command: npm run dev -- --legacy-watch --polling-interval 1000 --watch src
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: equitrack-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: ${VITE_API_URL}
+    ports:
+      - "5227:5227"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host 0.0.0.0 --port 5227
+
+volumes:
+  equitrack_db_data:

@@ -1,0 +1,277 @@
+GOOGLE CLOUD FOR OUR PROJECTS - TEAM RULES (for you and for Claude Code)
+=========================================================================
+
+
+HOW TO USE THIS FILE
+Put this file in your project's root folder.
+In Claude Code, say:
+       Read google-cloud-for-claude-code.txt and follow it for anything
+       that touches Google Cloud or Gemini in this project.
+     (Or paste the whole file into the project's CLAUDE.md so Claude Code
+     reads it every session.)
+  3. Do NOT commit this file to a public repository.
+
+
+
+
+THE SETUP (same as EquiScan, one central bill)
+-------------------------------------------------
+We all use the SAME company Google account. The owner shares the
+    sign-in with you. Every project is billed to the same paid,
+    pay-as-you-go billing account, so there is one bill for everything.
+
+
+      Organization ID ..... 600152828899
+      Billing account ..... 01BD56-EB45B7-9CE554
+      Default AI model .... gemini-3.1-flash-lite (thinking: minimal)
+
+
+Every app gets its OWN project (still on the same bill), named after
+    the app and its stage:   <app>-dev   while building
+                             <app>-prod  when it goes live
+    Each project has its own spend cap and its own keys, so a bug or a
+    leaked key in one app can't affect the others.
+
+
+The Free Trial credit ($300, until March 3, 2027) is shared by all
+    projects but Google does NOT let it pay for Gemini. Gemini is always
+    charged to the card.
+
+
+The EquiScan project is the existing one, used by EquiScan and ERICAI.
+    Don't build, test or create keys in it.
+
+
+
+
+2. SIGNING IN TO GOOGLE CLOUD WHEN YOU HAVE TO SWITCH NETWORKS
+---------------------------------------------------------------
+  Gmail and Google sign-in are blocked on the office network, so the
+  browser step of a sign-in must be done on another network (for example
+  your phone's hotspot). Switching networks cuts PuTTY/SSH sessions and
+  can drop a waiting command, which throws the sign-in away.
+
+
+  The rule: START the sign-in in a way that keeps waiting on its own,
+  THEN switch networks for the browser part, THEN come back and paste the
+  code. Never run a sign-in that dies when the connection drops.
+
+
+  A) On your own laptop (local development) - normal case
+     Open your OWN terminal window (not inside Claude Code's tool) and run:
+
+
+         gcloud auth login --no-launch-browser
+
+
+     It prints a link and waits for a code. A local terminal is not cut
+     when you change networks, so:
+       1. Copy the link.
+       2. Switch to the other network, open the link in your browser,
+          sign in with the company Google account, copy the code.
+       3. Switch back and paste the code into the same terminal window.
+     Check:  gcloud auth list    (the company account should be ACTIVE)
+
+
+  B) Claude Code doing the sign-in for you
+     Claude Code can't type into an interactive prompt, so it must start
+     the sign-in in the background and feed the code in through a pipe.
+     Claude Code, on Linux, macOS or WSL use this:
+
+
+         D="$HOME/.gauth"; mkdir -p "$D"; rm -f "$D/code.fifo" "$D/log"
+         mkfifo -m 600 "$D/code.fifo"
+         (setsid nohup sh -c "exec 3<>$D/code.fifo; gcloud auth login --no-launch-browser <&3" \
+             > "$D/log" 2>&1 < /dev/null &)
+         sleep 6
+         tr -d '\n' < "$D/log" | grep -o "https://accounts.google.com[^ ]*Once" | sed 's/Once$//'
+
+
+     Show the developer the link, then WAIT. When the developer pastes the
+     code back into the chat, send it with:
+
+
+         printf '%s\n' 'PASTE-THE-CODE-HERE' > "$HOME/.gauth/code.fifo"
+         sleep 5; gcloud auth list
+
+
+     Then delete the folder:  rm -rf "$HOME/.gauth"
+     On Windows (PowerShell or Git Bash) there is no mkfifo: ask the
+     developer to do option A in their own terminal window instead.
+
+
+  C) On a server through PuTTY
+     Same as B (the background sign-in survives PuTTY being cut), or run
+     the sign-in inside tmux:  tmux new -s gauth   then option A, and
+     after reconnecting:  tmux attach -t gauth
+     Normally the live server doesn't need gcloud at all (see section 6).
+
+
+  D) STAY SIGNED IN
+     Don't sign out after a task. Never run "gcloud auth revoke" unless the
+     owner asks. Signing in again means switching networks again.
+
+
+
+
+3. MAKING A PROJECT FOR A NEW APP (Claude Code can run these)
+--------------------------------------------------------------
+  Project IDs are global, so add a short suffix if the name is taken.
+
+
+    P=pettycash-dev            # <app>-dev or <app>-prod
+    gcloud projects create $P --name=$P --organization=600152828899
+    gcloud billing projects link $P --billing-account=01BD56-EB45B7-9CE554
+    gcloud services enable generativelanguage.googleapis.com --project=$P
+    # only if the app reads scanned images (OCR):
+    # gcloud services enable vision.googleapis.com --project=$P
+
+
+  THEN SET A SPEND CAP (in the browser, every new project, no exceptions):
+    console.cloud.google.com > Billing > Budgets & alerts > Create budget
+      Type:   Spend cap enforcement
+      Name:   <project> Gemini cap
+      Scope:  this project only, service "Gemini API"
+      Amount: $5 a month for -dev, $10 to $20 for -prod
+      Finish  (alert emails at 50%, 80%, 100% are automatic)
+    When the cap is reached, Google pauses Gemini for that project until
+    next month. It reacts within hours, not seconds, so the app also needs
+    its own daily limit (section 5).
+
+
+
+
+4. THE GEMINI KEY
+-----------------
+  One key per developer per project. Restricted to the Gemini API only.
+
+
+    gcloud services api-keys create --project=$P \
+        --display-name="$P - <your name> laptop" \
+        --api-target=service=generativelanguage.googleapis.com
+    gcloud services api-keys list --project=$P
+    gcloud services api-keys get-key-string <KEY_ID> --project=$P
+
+
+  For the live server, make a separate key locked to the server's IP:
+    gcloud services api-keys create --project=$P \
+        --display-name="$P - live server" \
+        --api-target=service=generativelanguage.googleapis.com \
+        --allowed-ips=<SERVER_PUBLIC_IP>
+
+
+  Claude Code: write the key straight into .env. Never print it in the
+  chat, never put it in code, logs, screenshots or commits.
+
+
+  We don't use service-account keys (the JSON files EquiScan uses). The
+  organization blocks creating them on purpose. Don't change that rule;
+  ask the owner if an app really needs one.
+
+
+
+
+5. RULES FOR THE CODE (Claude Code: follow these in every app)
+---------------------------------------------------------------
+Use Google's Gen AI SDK: "google-genai" (Python) or "@google/genai" (Node).
+Read the key from GEMINI_API_KEY in .env. .env must be in .gitignore
+    BEFORE the first commit. Check "git status" never lists .env.
+Call Gemini ONLY from server-side code. Never from the browser, an HTML
+    page or a mobile app (anyone can read a key there).
+Model: read GEMINI_MODEL, default gemini-3.1-flash-lite, thinking level
+Ask the owner before using a bigger model.
+Set max output tokens on every call (2048 unless the task needs more).
+Add a daily call limit counted on the server (start with 200 a day).
+    When it is reached, show a clear message and stop until midnight.
+Retry a failed call at most once. No unlimited loops around Gemini.
+If Gemini returns 429 or is paused by the spend cap, show a clear
+    message instead of crashing.
+The key is for the APP. Don't use it to power a coding assistant.
+  .env example:
+    GEMINI_API_KEY=paste-the-key-here
+    GEMINI_MODEL=gemini-3.1-flash-lite
+
+
+  Python:
+    import os
+    from google import genai
+    from google.genai import types
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    reply = client.models.generate_content(
+        model=os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite"),
+        contents="...",
+        config=types.GenerateContentConfig(
+            max_output_tokens=2048,
+            thinking_config=types.ThinkingConfig(thinking_level="minimal"),
+        ),
+    )
+    print(reply.text)
+
+
+  Node:
+    import { GoogleGenAI } from "@google/genai";
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const reply = await ai.models.generateContent({
+      model: process.env.GEMINI_MODEL ?? "gemini-3.1-flash-lite",
+      contents: "...",
+      config: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "minimal" } },
+    });
+    console.log(reply.text);
+
+
+
+
+6. LOCAL DEVELOPMENT FIRST, THEN THE LIVE SERVER
+------------------------------------------------
+Build and test everything on your laptop with the -dev project and
+    your laptop key.
+Run the build locally (for example "npm run build") and make sure it
+    passes BEFORE anything goes to the live server.
+Transfer only the built output and the server code. Do NOT upload your
+    laptop's .env, node_modules, .git or test files.
+On the live server, create its own .env with the -prod project's
+    IP-locked key, readable only by the app:  chmod 600 .env
+Don't edit code directly on the live server. Fix it locally, build,
+    transfer again.
+The live server uses the key in .env; it doesn't need gcloud signed in.
+
+
+7. THE SHARED GOOGLE ACCOUNT - DON'T TOUCH
+------------------------------------------
+  Because we share one account, anyone signed in can change everything.
+  Never, without the owner's OK:
+change the password, 2-Step Verification, recovery phone or email
+change the billing account, payment card or billing contacts
+raise, lift or delete a spend cap
+change organization policies (for example the no-service-account-keys rule)
+touch the EquiScan project, its keys or its service account
+delete or shut down a project you didn't create
+add other people to the account or to projects
+
+
+8. IF A KEY LEAKS
+-----------------
+  It counts as leaked if it was committed to git (even if removed later),
+  pasted in a chat, shown in a screenshot or sent by email.
+    gcloud services api-keys list --project=$P
+    gcloud services api-keys delete <KEY_ID> --project=$P
+  Then make a new key (section 4), tell the owner, and check
+  Billing > Reports for that project. Deleting the key at Google is what
+  makes it safe; cleaning git history alone is not enough.
+
+
+
+
+9. COST (pay-as-you-go, no sub
+scription)
+
+----------------------------------------
+  Gemini 3.1 Flash-Lite: $0.25 per million input tokens,
+                         $1.50 per million output tokens.
+  A typical call (3,000 tokens in, 500 out) costs about $0.0015 (about PHP 0.09).
+  1,000 calls a month is about $1.50.
+  Cloud Vision OCR: first 1,000 pages a month free, then $1.50 per 1,000.
+
+
+
+  

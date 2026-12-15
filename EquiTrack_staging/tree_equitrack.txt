@@ -1,0 +1,179 @@
+EquiTrack/
+├── .git/  [skipped]
+├── backend/
+│   ├── node_modules/  [skipped]
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── config.js
+│   │   │   └── paths.js
+│   │   ├── controllers/
+│   │   │   ├── aiController.js
+│   │   │   ├── applicantController.js
+│   │   │   ├── applicationController.js
+│   │   │   ├── authController.js
+│   │   │   ├── documentController.js
+│   │   │   ├── importController.js
+│   │   │   └── mrfController.js
+│   │   ├── middlewares/
+│   │   │   ├── auth.js
+│   │   │   ├── csvUpload.js
+│   │   │   ├── cvUpload.js
+│   │   │   ├── rbac.js
+│   │   │   ├── siteScope.js
+│   │   │   └── upload.js
+│   │   ├── migrations/
+│   │   │   ├── 20261110061325-create-sites.js
+│   │   │   ├── 20261110061329-create-users.js
+│   │   │   ├── 20261110061331-create-document-types.js
+│   │   │   ├── 20261110061338-create-applicants.js
+│   │   │   ├── 20261110061340-create-mrfs-v2.js
+│   │   │   ├── 20261110061342-create-applications.js
+│   │   │   ├── 20261110061346-create-interviews.js
+│   │   │   ├── 20261110061351-create-job-offers.js
+│   │   │   ├── 20261110061356-create-documents-201.js
+│   │   │   ├── 20261110061358-create-batch-endorsements.js
+│   │   │   ├── 20261110061616-create-batch-endorsement-applicants.js
+│   │   │   ├── 20261110070640-add-must-change-password-to-users.js
+│   │   │   ├── 20261110071145-add-username-to-users.js
+│   │   │   ├── 20261111010511-add-indeed-linkedin-to-applicants-source-enum.js
+│   │   │   ├── 20261111023349-create-audit-logs.js
+│   │   │   └── 20261119030000-add-cv-to-applicants.js
+│   │   ├── models/
+│   │   │   ├── applicant.js
+│   │   │   ├── application.js
+│   │   │   ├── audit_log.js
+│   │   │   ├── batch_endorsement.js
+│   │   │   ├── batch_endorsement_applicant.js
+│   │   │   ├── document_201.js
+│   │   │   ├── document_type.js
+│   │   │   ├── index.js
+│   │   │   ├── interview.js
+│   │   │   ├── job_offer.js
+│   │   │   ├── mrf.js
+│   │   │   ├── site.js
+│   │   │   └── user.js
+│   │   ├── routes/
+│   │   │   ├── applicantRoutes.js
+│   │   │   ├── applicationRoutes.js
+│   │   │   ├── authRoutes.js
+│   │   │   ├── documentRoutes.js
+│   │   │   └── mrfRoutes.js
+│   │   ├── seeders/
+│   │   │   ├── 20261110064544-document-types.js
+│   │   │   ├── 20261110064603-sites.js
+│   │   │   ├── 20261110070659-users.js
+│   │   │   ├── 20261110083558-mrfs-v2.js
+│   │   │   ├── 20261111005838-applicants.js
+│   │   │   ├── 20261111010917-applications.js
+│   │   │   ├── 20261111012216-interviews.js
+│   │   │   ├── 20261111012435-job-offers.js
+│   │   │   ├── 20261111012928-documents-201.js
+│   │   │   ├── 20261111013054-batch-endorsements.js
+│   │   │   └── 20261111013107-batch-endorsement-applicants.js
+│   │   ├── services/
+│   │   │   ├── aiService.js
+│   │   │   ├── applicantService.js
+│   │   │   ├── auditService.js
+│   │   │   ├── authService.js
+│   │   │   ├── cvTextService.js
+│   │   │   └── emailService.js
+│   │   ├── utils/
+│   │   │   ├── cvFields.js
+│   │   │   └── ics.js
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── uploads/
+│   ├── .dockerignore
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── .sequelizerc
+│   ├── Dockerfile
+│   ├── package-lock.json
+│   └── package.json
+├── frontend/
+│   ├── dist/  [skipped]
+│   ├── node_modules/  [skipped]
+│   ├── public/
+│   │   ├── equiserve-icon.jpg
+│   │   ├── equiserve-white-icon.jpg
+│   │   ├── equiserve_blue_logo.png
+│   │   ├── favicon.svg
+│   │   └── icons.svg
+│   ├── src/
+│   │   ├── api/
+│   │   │   ├── applicants.ts
+│   │   │   ├── applications.ts
+│   │   │   ├── auth.ts
+│   │   │   ├── client.ts
+│   │   │   ├── documents.ts
+│   │   │   └── mrfs.ts
+│   │   ├── assets/
+│   │   │   ├── hero.png
+│   │   │   └── vite.svg
+│   │   ├── components/
+│   │   │   ├── ApplicationComboBox.tsx
+│   │   │   ├── AppShell.tsx
+│   │   │   ├── BatchEndorsementDialog.tsx
+│   │   │   ├── FileDrop.tsx
+│   │   │   ├── MrfStats.tsx
+│   │   │   ├── ProtectedRoute.tsx
+│   │   │   ├── ScheduleInterviewModal.tsx
+│   │   │   ├── Sidebar.tsx
+│   │   │   └── Upload201Drawer.tsx
+│   │   ├── context/
+│   │   │   └── AuthContext.tsx
+│   │   ├── pages/
+│   │   │   ├── ApplicationRecordPage.tsx
+│   │   │   ├── ChangePasswordPage.tsx
+│   │   │   ├── ImportPage.tsx
+│   │   │   ├── KanbanPage.tsx
+│   │   │   ├── LoginPage.tsx
+│   │   │   ├── MrfPickerPage.tsx
+│   │   │   └── PoolApplicantPage.tsx
+│   │   ├── routes/
+│   │   │   └── AppRoutes.tsx
+│   │   ├── styles/
+│   │   │   └── tokens.css
+│   │   ├── types/
+│   │   │   ├── application.ts
+│   │   │   ├── auth.ts
+│   │   │   └── mrf.ts
+│   │   ├── App.css
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   └── main.tsx
+│   ├── .dockerignore
+│   ├── .env
+│   ├── .gitignore
+│   ├── Dockerfile
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── README.md
+│   ├── tsconfig.app.json
+│   ├── tsconfig.json
+│   ├── tsconfig.node.json
+│   └── vite.config.ts
+├── .env.docker
+├── .env.staging
+├── .gitignore
+├── .htaccess
+├── CLAUDE_API_SETUP_STEPS.md
+├── CLAUDE_SWITCH_FINISH_STEPS.md
+├── docker-compose.yml
+├── ecosystem.staging.config.js
+├── EMAIL_API_SETUP_STEPS.md
+├── EQUITRACK_SERVER_RULES_STEPS.md
+├── GEMINI_SETUP_STEPS.md
+├── GOOGLE_CLOUD_API_GUIDE.txt
+├── HANDOFF.md
+├── POOL_APPLICANT_COMBOBOX_STEPS.md
+├── POOL_APPLICANT_EDIT_EXISTING_STEPS.md
+├── README.md
+├── SESSION_SUMMARY.md
+├── STAGING_PM2.md
+├── tree.txt
+└── tree_equitrack.txt
+
+27 directories, 149 files  (node_modules, .git, dist, build, venv, __pycache__ not expanded)
