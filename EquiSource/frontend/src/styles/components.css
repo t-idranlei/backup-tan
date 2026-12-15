@@ -1,0 +1,1575 @@
+/* ==========================================================================
+   components.css — reusable UI pieces, app layout, and page-specific styles
+
+   Load order (see src/main.tsx):
+     tokens.css → base.css → components.css → utilities.css
+   Colors, spacing, font sizes etc. live in tokens.css as CSS variables.
+   One-purpose helper classes (.flex, .mt-4, .text-sm …) live in utilities.css.
+
+   Contents
+     1. Core components
+        1.1  Buttons
+        1.2  Forms
+        1.3  Badges
+        1.4  Chips (filter pills)
+        1.5  Cards
+        1.6  Stat tiles
+        1.7  Avatars & icon badges
+        1.8  Notices (alerts)
+        1.9  Tables
+        1.10 Divider
+        1.11 Empty states
+        1.12 Modal
+     2. App layout
+        2.1  App shell (topbar, sidebar, main area)
+        2.2  Toolbar & search
+        2.3  Page layouts (split views, sticky side panel, sticky footer)
+        2.4  Form widgets (radio cards, step list)
+     3. Pages
+        3.1  Login
+        3.2  Auth card (change password)
+        3.3  JD create
+        3.4  JD document preview (A4 sheet)
+     4. Print rules (A4)
+   ========================================================================== */
+
+/* ==========================================================================
+   1. CORE COMPONENTS
+   ========================================================================== */
+
+/* ── 1.1 Buttons ───────────────────────────────────────────────────────────
+   Usage: <button class="btn btn-primary btn-sm">
+   Variants: btn-primary | btn-secondary | btn-ghost | btn-danger | btn-danger-outline
+   Sizes:    btn-sm | btn-lg | btn-icon (square) | btn-block (full width)    */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: 40px;
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  transition:
+    background-color var(--t-fast),
+    border-color var(--t-fast),
+    color var(--t-fast);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn svg {
+  flex-shrink: 0;
+  max-width: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--blue-600);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--blue-700);
+}
+
+.btn-secondary {
+  background: var(--card);
+  color: var(--blue-800);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--blue-50);
+  border-color: var(--blue-200);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--neutral-bg);
+}
+
+.btn-danger {
+  background: var(--danger-fg);
+  color: #ffffff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--danger-fg);
+  border-color: var(--danger-fg);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-sm {
+  height: 32px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-xs);
+}
+
+.btn-icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.btn-lg {
+  height: 48px;
+  padding: 0 var(--sp-6);
+  font-size: var(--fs-body);
+}
+
+/* ── 1.2 Forms ─────────────────────────────────────────────────────────────
+   Usage: <div class="form-group">
+            <label class="form-label form-label-required">…</label>
+            <input class="form-input"> / <select class="form-select"> / <textarea class="form-textarea">
+            <p class="form-helper"> or <p class="form-error">
+          </div>                                                              */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.form-label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.form-label-required::after {
+  content: ' *';
+  color: var(--danger-fg);
+}
+
+.input,
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--sp-3);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition:
+    border-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+
+.form-textarea {
+  height: auto;
+  min-height: 100px;
+  padding: var(--sp-3);
+  resize: vertical;
+}
+
+.input:focus,
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--blue-600);
+  box-shadow: 0 0 0 3px var(--blue-50);
+}
+
+.input:disabled,
+.form-input:disabled,
+.form-select:disabled,
+.form-textarea:disabled {
+  background: var(--neutral-bg);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.form-error {
+  font-size: var(--fs-xs);
+  color: var(--danger-fg);
+  margin-top: var(--sp-1);
+}
+
+.form-helper {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-top: var(--sp-1);
+}
+
+/* ── 1.3 Badges ────────────────────────────────────────────────────────────
+   Usage: <span class="badge badge-success">Approved</span>
+   Colors: success | warning | danger | neutral | purple | pink | blue        */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 22px;
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.badge-success {
+  background: var(--success-bg);
+  color: var(--success-fg);
+}
+
+.badge-warning {
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+}
+
+.badge-danger {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.badge-neutral {
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+}
+
+.badge-purple {
+  background: var(--purple-bg);
+  color: var(--purple-fg);
+}
+
+.badge-pink {
+  background: var(--pink-bg);
+  color: var(--pink-fg);
+}
+
+.badge-blue {
+  background: var(--blue-100);
+  color: var(--blue-800);
+}
+
+/* ── 1.4 Chips (filter pills) ──────────────────────────────────────────────
+   Usage: <div class="chips">
+            <button class="chip chip-active">All <span class="chip-count">12</span></button>
+          </div>
+   The .chips wrapper and .chip-count live in 2.2 Toolbar & search.          */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 32px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  transition: all var(--t-fast);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--blue-50);
+  border-color: var(--blue-200);
+  color: var(--blue-800);
+}
+
+.chip-active {
+  background: var(--blue-600);
+  color: #ffffff;
+  border-color: var(--blue-600);
+}
+
+.chip-active:hover {
+  background: var(--blue-700);
+  color: #ffffff;
+}
+
+/* ── 1.5 Cards ─────────────────────────────────────────────────────────────
+   Usage: <div class="card">
+            <div class="card-header"><h3 class="card-title">…</h3></div>
+            <div class="card-body">…</div>
+          </div>                                                              */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-6);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.card-title {
+  font-size: var(--fs-h4);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* ── 1.6 Stat tiles ────────────────────────────────────────────────────────
+   Dashboard number tiles. Put several inside .stat-grid (2.1).             */
+.stat-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.stat-tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--blue-100);
+  color: var(--blue-800);
+  flex-shrink: 0;
+}
+
+.stat-tile-value {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+
+.stat-tile-label {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: var(--sp-1);
+}
+
+/* ── 1.7 Avatars & icon badges ─────────────────────────────────────────────
+   .avatar      = round initials bubble (sizes: avatar-sm | avatar-lg)
+   .icon-badge  = round tinted circle holding an icon (size: icon-badge-sm) */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--blue-600);
+  color: #ffffff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.avatar-sm {
+  width: 28px;
+  height: 28px;
+  font-size: var(--fs-label);
+}
+
+.avatar-lg {
+  width: 48px;
+  height: 48px;
+  font-size: var(--fs-body);
+}
+
+.icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--blue-100);
+  color: var(--blue-800);
+  flex-shrink: 0;
+}
+
+.icon-badge-sm {
+  width: 32px;
+  height: 32px;
+}
+
+/* ── 1.8 Notices (alerts) ──────────────────────────────────────────────────
+   Usage: <div class="notice notice-danger">Something went wrong</div>
+   Types: notice-info | notice-warning | notice-danger | notice-success      */
+.notice {
+  display: flex;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-base);
+}
+
+.notice-info {
+  background: var(--blue-50);
+  color: var(--blue-900);
+  border: 1px solid var(--blue-200);
+}
+
+.notice-warning {
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  border: 1px solid #fcd34d;
+}
+
+.notice-danger {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  border: 1px solid #fca5a5;
+}
+
+.notice-success {
+  background: var(--success-bg);
+  color: var(--success-fg);
+  border: 1px solid #86efac;
+}
+
+/* ── 1.9 Tables ────────────────────────────────────────────────────────────
+   Usage: <div class="table-wrap"><table class="table">…</table></div>
+   .table-wrap gives the border + horizontal scroll on small screens.       */
+.table-wrap {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.table thead {
+  background: var(--neutral-bg);
+}
+
+.table th {
+  padding: var(--sp-3) var(--sp-3);
+  text-align: left;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--sp-3) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table tbody tr:hover {
+  background: var(--blue-50);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ── 1.10 Divider ──────────────────────────────────────────────────────── */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: var(--sp-4) 0;
+}
+
+/* ── 1.11 Empty states ─────────────────────────────────────────────────────
+   Shown when a list/table has no rows.                                     */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-12) var(--sp-6);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-state-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  background: var(--neutral-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+/* ── 1.12 Modal ────────────────────────────────────────────────────────────
+   Usage: <div class="modal-overlay">
+            <div class="modal-content">
+              <div class="modal-header">…</div> …
+            </div>
+          </div>
+   Print overrides for the JD preview modal are in section 4.               */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--sp-4);
+}
+
+.modal-content {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--sp-4) var(--sp-6);
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+/* ==========================================================================
+   2. APP LAYOUT
+   ========================================================================== */
+
+/* ── 2.1 App shell ─────────────────────────────────────────────────────────
+   .app-shell
+     .topbar   (sticky, dark blue gradient)
+     .app-body
+       .sidebar   (sticky nav)
+       .app-main  (page content → .page-header, .stat-grid, cards …)       */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-body {
+  display: flex;
+  flex: 1;
+}
+
+/* Topbar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  background: linear-gradient(90deg, var(--blue-800) 0%, var(--blue-900) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 0 var(--sp-6);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.topbar-menu-btn {
+  color: rgba(255, 255, 255, 0.8);
+  display: none;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  text-decoration: none;
+  color: inherit;
+}
+
+.topbar-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+}
+
+.topbar-brand-name {
+  font-weight: 700;
+  font-size: var(--fs-h4);
+  color: #ffffff;
+}
+
+.topbar-brand-divider {
+  color: rgba(255, 255, 255, 0.3);
+  margin: 0 var(--sp-1);
+}
+
+.topbar-brand-section {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  font-size: var(--fs-label);
+  letter-spacing: 0.05em;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.topbar-user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.topbar-user-name {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: #ffffff;
+}
+
+.topbar-user-role {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+/* Logout button sits on the dark topbar, so it needs light colors. */
+.topbar-logout {
+  color: #ffffff;
+}
+
+.topbar-logout:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.topbar-logout.btn-danger-outline {
+  color: #fca5a5;
+  border-color: rgba(252, 165, 165, 0.4);
+}
+
+.topbar-logout.btn-danger-outline:hover {
+  background: rgba(220, 38, 38, 0.15);
+  color: #ffffff;
+  border-color: #fca5a5;
+}
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  position: sticky;
+  top: var(--topbar-height);
+  height: calc(100vh - var(--topbar-height));
+  overflow-y: auto;
+}
+
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.sidebar-label {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0 var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  transition: all var(--t-fast);
+  border-left: 3px solid transparent;
+}
+
+.sidebar-item:hover {
+  background: var(--blue-50);
+  color: var(--blue-800);
+}
+
+.sidebar-item.active {
+  background: var(--blue-50);
+  color: var(--blue-800);
+  border-left-color: var(--blue-600);
+}
+
+/* Main content area */
+.app-main {
+  flex: 1;
+  padding: var(--page-pad);
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--sp-4);
+}
+
+/* ── 2.2 Toolbar & search ──────────────────────────────────────────────────
+   The row above a list: search box on one side, filter chips on the other. */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.search-wrap {
+  position: relative;
+  min-width: 300px;
+  flex: 1;
+  max-width: 400px;
+}
+
+.search-icon {
+  position: absolute;
+  left: var(--sp-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+/* Must stay after .form-input (1.2) so the left padding wins. */
+.search-input {
+  padding-left: 36px;
+}
+
+.chips {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.chip-count {
+  background: rgba(0, 0, 0, 0.1);
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  margin-left: var(--sp-1);
+}
+
+.chip-active .chip-count {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ── 2.3 Page layouts ──────────────────────────────────────────────────────
+   .layout-split     form (left) + 320px sidebar (right)
+   .jd-layout-split  form (left) + 480px live preview (right) — see 3.3
+   .layout-side      the right-hand column; sticks while the form scrolls
+   .grid-2-col       two equal columns of fields
+   .sticky-footer    action bar pinned to the bottom of the page           */
+.layout-split {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+.layout-side {
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--sp-6));
+  height: calc(100vh - var(--topbar-height) - var(--sp-12));
+  overflow-y: auto;
+  scrollbar-width: none; /* hide scrollbar: Firefox */
+  -ms-overflow-style: none; /* hide scrollbar: old Edge */
+}
+
+.layout-side::-webkit-scrollbar {
+  display: none; /* hide scrollbar: Chrome/Safari */
+}
+
+.grid-2-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+}
+
+.sticky-footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  padding: var(--sp-4) var(--sp-6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--sp-6);
+  /* Negative margins stretch the bar edge-to-edge past .app-main padding. */
+  margin-left: calc(var(--page-pad) * -1);
+  margin-right: calc(var(--page-pad) * -1);
+  margin-bottom: calc(var(--page-pad) * -1);
+  z-index: 10;
+}
+
+/* ── 2.4 Form widgets ──────────────────────────────────────────────────────
+   .radio-cards  big clickable radio options laid out in 2 columns
+   .step-list    numbered "how it works" list                             */
+.radio-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+}
+
+.radio-card {
+  display: flex;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.radio-card:hover {
+  border-color: var(--blue-300);
+}
+
+.radio-card.active {
+  border-color: var(--blue-600);
+  background: var(--blue-50);
+}
+
+.radio-card input {
+  margin-top: 4px;
+}
+
+.step-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  list-style: none;
+  padding: 0;
+}
+
+.step-list li {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+}
+
+.step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--blue-100);
+  color: var(--blue-800);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   3. PAGES
+   ========================================================================== */
+
+/* ── 3.1 Login ─────────────────────────────────────────────────────────────
+   Two columns: blue brand panel (left) + sign-in form (right).
+   Stacks into one column under 900px (media query at the end).           */
+.login-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+/* Left: brand panel */
+.login-brand {
+  background: radial-gradient(circle at center, var(--blue-700) 0%, var(--blue-900) 100%);
+  color: #ffffff;
+  padding: var(--sp-10);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Faint dot-grid pattern behind the brand text */
+.login-brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--blue-300) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.15;
+  pointer-events: none;
+  mask-image: radial-gradient(circle at center, black 20%, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 80%);
+}
+
+.login-brand-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: var(--sp-10);
+}
+
+.login-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.login-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.login-brand-name {
+  font-size: var(--fs-h4);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.login-brand-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-4);
+  max-width: 480px;
+}
+
+.login-brand-eyebrow {
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--blue-300);
+  font-weight: 600;
+}
+
+.login-brand-title {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.login-brand-sub {
+  font-size: var(--fs-body);
+  color: var(--blue-200);
+  line-height: 1.6;
+}
+
+.login-brand-footer {
+  font-size: var(--fs-xs);
+  color: var(--blue-300);
+}
+
+/* Right: form panel */
+.login-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-10);
+  background: var(--canvas);
+}
+
+.login-form-wrap {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.login-form-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--sp-4);
+}
+
+.login-logo-img {
+  height: 56px;
+  width: auto;
+  object-fit: contain;
+}
+
+.login-form-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.login-title {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* Password field with the Show/Hide button inside it */
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap .form-input {
+  padding-right: 88px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: var(--sp-3);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--blue-600);
+  font-weight: 600;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-sm);
+}
+
+.password-toggle:hover {
+  background: var(--blue-50);
+}
+
+/* Help text under the form */
+.login-help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.login-help strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.login-help-link {
+  color: var(--blue-600);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  transition:
+    color var(--t-fast),
+    text-decoration-color var(--t-fast);
+  cursor: pointer;
+}
+
+.login-help-link:hover {
+  color: var(--blue-800);
+  text-decoration-color: var(--blue-600);
+}
+
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-brand {
+    padding: var(--sp-6);
+    min-height: 240px;
+  }
+
+  .login-brand-hero {
+    justify-content: flex-start;
+  }
+
+  .login-brand-title {
+    font-size: var(--fs-h2);
+  }
+
+  .login-form-panel {
+    padding: var(--sp-6);
+  }
+}
+
+/* ── 3.2 Auth card (change password) ───────────────────────────────────────
+   Single centered card on a plain background.                             */
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--canvas);
+  padding: var(--sp-6);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: var(--sp-8);
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-brand {
+  text-align: center;
+  margin-bottom: var(--sp-6);
+}
+
+.auth-brand h1 {
+  color: var(--blue-800);
+  font-size: var(--fs-h2);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+/* ── 3.3 JD create ─────────────────────────────────────────────────────────
+   Form on the left, live A4 preview (3.4) on the right.
+   Collapses to one column under 1200px.                                   */
+.jd-layout-split {
+  display: grid;
+  grid-template-columns: 1fr 480px;
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+.jd-header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.jd-top-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-4);
+}
+
+.jd-full-width {
+  grid-column: 1 / -1;
+}
+
+/* Repeating list inputs (duties, qualifications …) */
+.jd-list-item {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  margin-bottom: var(--sp-2);
+}
+
+.jd-btn-add {
+  margin-top: var(--sp-2);
+}
+
+.jd-footer-actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+/* Card that holds the preview — must stay after .card (1.5) to override it */
+.jd-preview-card {
+  padding: 0;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.jd-preview-card-header {
+  padding: var(--sp-4);
+  margin: 0;
+  background: var(--card);
+}
+
+@media (max-width: 1200px) {
+  .jd-layout-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── 3.4 JD document preview (form SF-HRD-07-06, A4 sheet) ─────────────────
+   Every size is written as N * var(--pt), where 1pt = 1/595 of the sheet
+   width (A4 is 595pt wide). The sheet then scales to whatever width its
+   container has, and section 4 swaps --pt for real millimetres on print.
+
+   .jd-pages                      scroll container (one per preview)
+     .jd-page                     one A4 sheet
+       .jd-doc-header             company name + controlled-form table
+       .jd-section …              body content
+       .jd-signatures             sign-off block
+       .jd-doc-footer             pinned to the sheet's bottom edge       */
+.jd-pages {
+  container-type: inline-size; /* lets .jd-page use 100cqw */
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+}
+
+.jd-page {
+  --pt: calc(100cqw / 595);
+  width: 100%;
+  aspect-ratio: 210 / 297; /* A4 */
+  padding: calc(36 * var(--pt)) calc(72 * var(--pt)) calc(40 * var(--pt));
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #000000;
+  font-family: Calibri, Carlito, 'Segoe UI', Arial, sans-serif;
+  font-size: calc(11 * var(--pt));
+  line-height: 1.3;
+  box-shadow: var(--shadow-md);
+}
+
+.jd-page p,
+.jd-page h3,
+.jd-page h4 {
+  color: inherit;
+  line-height: inherit;
+}
+
+/* Document header (controlled-form block) */
+.jd-doc-header {
+  margin: 0 calc(-9 * var(--pt)) calc(16 * var(--pt));
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.15;
+}
+
+.jd-doc-company {
+  text-align: center;
+  font-weight: 700;
+  font-size: calc(12 * var(--pt));
+  margin-bottom: calc(2 * var(--pt));
+}
+
+.jd-doc-header-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border: 2px solid #000000;
+}
+
+.jd-doc-header-table td {
+  border: 1px solid #000000;
+  padding: calc(2 * var(--pt)) calc(5 * var(--pt));
+  vertical-align: top;
+}
+
+.jd-doc-header-table .jd-doc-logo-cell {
+  vertical-align: middle;
+  padding: calc(3 * var(--pt)) calc(6 * var(--pt));
+}
+
+.jd-doc-logo-cell img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.jd-doc-header-table .jd-doc-title {
+  text-align: center;
+  vertical-align: middle;
+  font-weight: 700;
+  font-size: calc(14 * var(--pt));
+  padding-top: calc(3 * var(--pt));
+  padding-bottom: calc(3 * var(--pt));
+}
+
+.jd-doc-meta-label {
+  display: block;
+  font-size: calc(8 * var(--pt));
+}
+
+.jd-doc-meta-value {
+  display: block;
+  font-size: calc(9.5 * var(--pt));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.jd-doc-center {
+  text-align: center;
+}
+
+.jd-doc-page-value {
+  font-weight: 400;
+}
+
+.jd-doc-page-value strong {
+  font-weight: 700;
+}
+
+/* Document footer — margin-top: auto pushes it to the bottom of the sheet */
+.jd-doc-footer {
+  margin: auto calc(-10 * var(--pt)) 0;
+  padding: calc(1 * var(--pt)) calc(4 * var(--pt));
+  border: 1px solid #000000;
+  text-align: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: calc(7.5 * var(--pt));
+  line-height: 1.3;
+}
+
+/* Document body */
+.jd-section {
+  margin-bottom: calc(20 * var(--pt));
+}
+
+.jd-section-title {
+  font-size: 1em;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: calc(12 * var(--pt));
+}
+
+.jd-section-title-underline {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.jd-subsection-title {
+  font-size: 1em;
+  font-weight: 700;
+  margin: calc(6 * var(--pt)) 0 calc(4 * var(--pt));
+}
+
+/* "Label : value" rows */
+.jd-fields {
+  border-collapse: collapse;
+}
+
+.jd-fields th,
+.jd-fields td {
+  padding: 0 0 calc(2 * var(--pt));
+  text-align: left;
+  vertical-align: top;
+}
+
+.jd-fields th {
+  width: calc(109 * var(--pt));
+  font-weight: 700;
+}
+
+.jd-fields .jd-colon {
+  width: calc(14 * var(--pt));
+  font-weight: 700;
+}
+
+.jd-paragraph {
+  margin-bottom: calc(4 * var(--pt));
+  white-space: pre-wrap;
+}
+
+.jd-ul,
+.jd-ol {
+  padding-left: calc(36 * var(--pt));
+}
+
+.jd-ul {
+  list-style: disc;
+}
+
+.jd-ol {
+  list-style: decimal;
+}
+
+.jd-ul li,
+.jd-ol li {
+  margin-bottom: calc(2 * var(--pt));
+  white-space: pre-wrap;
+}
+
+/* Signatories */
+.jd-signatures {
+  margin-top: calc(16 * var(--pt));
+  margin-bottom: calc(20 * var(--pt));
+}
+
+.jd-sig-row {
+  display: grid;
+  grid-template-columns: calc(216 * var(--pt)) 1fr;
+  margin-bottom: calc(40 * var(--pt));
+}
+
+.jd-sig-caption {
+  margin-bottom: calc(36 * var(--pt));
+}
+
+.jd-sig-name {
+  font-weight: 700;
+}
+
+.jd-sig-ack .jd-sig-caption {
+  margin-bottom: calc(26 * var(--pt));
+}
+
+.jd-sig-line {
+  width: calc(164 * var(--pt));
+  padding-top: calc(2 * var(--pt));
+  border-top: 1px solid #000000;
+}
+
+/* ==========================================================================
+   4. PRINT RULES (A4)
+   Printing the JD preview: hide the app, flatten the modal, and print each
+   .jd-page as one real A4 sheet. The modal is rendered through a portal
+   (outside #root), which is why hiding #root still leaves it visible.
+   ========================================================================== */
+@media print {
+  /* Hide the whole app; the modal portal lives outside #root */
+  #root {
+    display: none !important;
+  }
+
+  /* Flatten the modal overlay and box so they don't clip or tint the page */
+  .modal-overlay {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  .modal-content {
+    position: static !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    max-width: none !important;
+    max-height: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Hide the modal's header bar (Close / Print buttons) */
+  .jd-preview-modal .modal-header {
+    display: none !important;
+  }
+
+  /* Undo the on-screen scroll box (JdPreview.tsx sets maxHeight: 80vh inline) */
+  .jd-preview-modal .jd-pages {
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+    background: transparent !important;
+    max-height: none !important;
+  }
+
+  /* One .jd-page = one physical A4 sheet */
+  .jd-preview-modal .jd-page {
+    width: 210mm !important;
+    min-height: 297mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+
+    --pt: calc(210mm / 595); /* same 595pt scale, now in real millimetres */
+
+    break-inside: avoid;
+    page-break-inside: avoid;
+
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Page break after every sheet except the last */
+  .jd-preview-modal .jd-page:not(:last-child) {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .jd-preview-modal .jd-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+}

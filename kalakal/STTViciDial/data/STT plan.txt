@@ -1,0 +1,22 @@
+VTiger -> Vici (either auto or predict) -> Collector stores notes from Vici -> Data returns to VTiger
+
+Problem: freeform
+
+so:
+Vtiger -> Vici(Telephony) -> Speech to text (Summary) -> LLM -> VTiger(con cut?)
+
+kung wala lang bayad, possible for twilio 'yan
+
+Balanakunganodiskarte
+
+initial:
+
+Endorsement -> ViciDial -> manual update -> upload to VTiger
+
+What will happen:
+
+Endorsement (email) -> CRM ->Provides ViciDial phone number list -> Collections will choose for case
+
+During Call:
+
+STT -> AI Summarizer -> VTiger (Summary/Remarks)

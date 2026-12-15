@@ -1,0 +1,16 @@
+venv/
+.env
+__pycache__/
+*.pyc
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+chroma-db/
+=======
+requirements.txt
+chroma_db/
+ingest_knowledge_base.py
+>>>>>>> da3333c (updated .gitignore)
+>>>>>>> 6398d4e (updated .gitignore)
+test_gemini.py
+test_models.py

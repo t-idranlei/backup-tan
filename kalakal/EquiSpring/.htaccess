@@ -1,0 +1,7 @@
+# Stopgap: this git working tree sits inside the Apache DocumentRoot, so
+# without this file the whole repo — backend/.env, .git/, uploads/, *.csv —
+# is web-readable. deploy/apache-equispring.conf denies the tree properly and
+# sets AllowOverride None, which makes this file inert once it is installed.
+# It stays as a fallback in case that Include is ever removed.
+Options -Indexes
+Require all denied

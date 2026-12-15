@@ -1,0 +1,127 @@
+FMS
+
+BASA Documents:
+
+GAGAWA lang ng kung anong meron ang trainers sa EquiLearn (LMS)
+Looks: Knowledge Base
+Contents sa EquiServe: BASA Docs ng company
+
+
+
+What will happen
+
+LMS + BASA
+
+focus: efficiency
+
+
+(venv) C:\Users\dtabasola\Desktop\Clause_by_EquiServe>python test_rag.py
+1. Reading PDF...
+2. Chunking text...
+   Found 4180 chunks.
+3. Setting up ChromaDB (Persistent) with Ollama Embedder...
+4. Embedding ALL chunks (it takes a while, mga 15-30 mins)...
+   (Kape ka muna, pare. Iwan mo lang muna 'to.)
+   [50/4180] 1.2% done (56s elapsed)
+   [100/4180] 2.4% done (108s elapsed)
+   [150/4180] 3.6% done (164s elapsed)
+   [200/4180] 4.8% done (220s elapsed)
+   [250/4180] 6.0% done (275s elapsed)
+   [300/4180] 7.2% done (328s elapsed)
+   [350/4180] 8.4% done (385s elapsed)
+   [400/4180] 9.6% done (441s elapsed)
+   [450/4180] 10.8% done (505s elapsed)
+   [500/4180] 12.0% done (561s elapsed)
+   [550/4180] 13.2% done (619s elapsed)
+   [600/4180] 14.4% done (680s elapsed)
+   [650/4180] 15.6% done (736s elapsed)
+   [700/4180] 16.7% done (804s elapsed)
+   [750/4180] 17.9% done (871s elapsed)
+   [800/4180] 19.1% done (932s elapsed)
+   [850/4180] 20.3% done (991s elapsed)
+   [900/4180] 21.5% done (1061s elapsed)
+   [950/4180] 22.7% done (1139s elapsed)
+   [1000/4180] 23.9% done (1199s elapsed)
+   [1050/4180] 25.1% done (1260s elapsed)
+   [1100/4180] 26.3% done (1336s elapsed)
+   [1150/4180] 27.5% done (1405s elapsed)
+   [1200/4180] 28.7% done (1467s elapsed)
+   [1250/4180] 29.9% done (1538s elapsed)
+   [1300/4180] 31.1% done (1601s elapsed)
+   [1350/4180] 32.3% done (1671s elapsed)
+   [1400/4180] 33.5% done (1739s elapsed)
+   [1450/4180] 34.7% done (1799s elapsed)
+   [1500/4180] 35.9% done (1861s elapsed)
+   [1550/4180] 37.1% done (1927s elapsed)
+   [1600/4180] 38.3% done (1987s elapsed)
+   [1650/4180] 39.5% done (2048s elapsed)
+   [1700/4180] 40.7% done (2110s elapsed)
+   [1750/4180] 41.9% done (2169s elapsed)
+   [1800/4180] 43.1% done (2229s elapsed)
+   [1850/4180] 44.3% done (2286s elapsed)
+   [1900/4180] 45.5% done (2343s elapsed)
+   [1950/4180] 46.7% done (2402s elapsed)
+   [2000/4180] 47.8% done (2462s elapsed)
+   [2050/4180] 49.0% done (2525s elapsed)
+   [2100/4180] 50.2% done (2590s elapsed)
+   [2150/4180] 51.4% done (2662s elapsed)
+   [2200/4180] 52.6% done (2733s elapsed)
+   [2250/4180] 53.8% done (2794s elapsed)
+   [2300/4180] 55.0% done (2856s elapsed)
+   [2350/4180] 56.2% done (2932s elapsed)
+   [2400/4180] 57.4% done (2994s elapsed)
+   [2450/4180] 58.6% done (3054s elapsed)
+   [2500/4180] 59.8% done (3114s elapsed)
+   [2550/4180] 61.0% done (3173s elapsed)
+   [2600/4180] 62.2% done (3230s elapsed)
+   [2650/4180] 63.4% done (3286s elapsed)
+   [2700/4180] 64.6% done (3342s elapsed)
+   [2750/4180] 65.8% done (3398s elapsed)
+   [2800/4180] 67.0% done (3455s elapsed)
+   [2850/4180] 68.2% done (3512s elapsed)
+   [2900/4180] 69.4% done (3564s elapsed)
+   [2950/4180] 70.6% done (3619s elapsed)
+   [3000/4180] 71.8% done (3676s elapsed)
+   [3050/4180] 73.0% done (3734s elapsed)
+   [3100/4180] 74.2% done (3797s elapsed)
+   [3150/4180] 75.4% done (3850s elapsed)
+   [3200/4180] 76.6% done (3904s elapsed)
+   [3250/4180] 77.8% done (3956s elapsed)
+   [3300/4180] 78.9% done (4011s elapsed)
+   [3350/4180] 80.1% done (4065s elapsed)
+   [3400/4180] 81.3% done (4117s elapsed)
+   [3450/4180] 82.5% done (4169s elapsed)
+   [3500/4180] 83.7% done (4224s elapsed)
+   [3550/4180] 84.9% done (4277s elapsed)
+   [3600/4180] 86.1% done (4332s elapsed)
+   [3650/4180] 87.3% done (4389s elapsed)
+   [3700/4180] 88.5% done (4452s elapsed)
+   [3750/4180] 89.7% done (4506s elapsed)
+   [3800/4180] 90.9% done (4559s elapsed)
+   [3850/4180] 92.1% done (4615s elapsed)
+   [3900/4180] 93.3% done (4671s elapsed)
+   [3950/4180] 94.5% done (4725s elapsed)
+   [4000/4180] 95.7% done (4780s elapsed)
+   [4050/4180] 96.9% done (4838s elapsed)
+   [4100/4180] 98.1% done (4899s elapsed)
+   [4150/4180] 99.3% done (4953s elapsed)
+   [4180/4180] 100.0% done (4985s elapsed)
+
+✓ All 4180 chunks embedded in 4985s
+
+5. Asking: What are the nine major hospitals?
+
+6. Thinking...
+
+--- ANSWER ---
+The following are the Nine (9) Major Hospitals:
+1. Asian Hospital and Medical Center
+2. Cardinal Santos Medical Center
+3. Makati Medical Center
+4. St Luke's Medical Center - Global City
+5. St Luke's Medical Center - QC
+6. The Medical City
+7. Cebu Doctor's University Hospital
+8. Chong Hua Hospital
+9. Davao Doctors Hospital
+--------------

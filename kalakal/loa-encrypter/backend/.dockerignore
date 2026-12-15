@@ -1,0 +1,6 @@
+Dockerfile
+.venv/
+__pyache__/
+test-scripts/
+.dockerignore
+.git

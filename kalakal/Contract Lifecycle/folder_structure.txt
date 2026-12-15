@@ -1,0 +1,23 @@
+contract-clm/
+│
+├── backend/
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py                 # FastAPI app
+│   │   ├── config.py               # Environment variables
+│   │   ├── models.py               # Database model (Contract)
+│   │   ├── database.py             # DB connection
+│   │   ├── gemini_client.py        # Gemini API wrapper
+│   │   └── routes.py               # All API endpoints in one file
+│   │
+│   ├── uploads/                    # Stored PDFs (gitignored)
+│   ├── contracts.db                # SQLite database (gitignored)
+│   ├── .env                        # Environment variables
+│   ├── requirements.txt
+│   └── run.py
+│
+├── frontend/                       # Coming after backend works
+│   └── (to be added later)
+│
+├── .gitignore
+└── README.md

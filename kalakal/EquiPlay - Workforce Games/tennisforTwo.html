@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎾 TENNIS CLONE | PvP + Vs AI (3 Difficulties)</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a2f2a 0%, #05201a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', 'VT323', 'Fira Code', monospace;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            background: #000000aa;
+            backdrop-filter: blur(4px);
+            border-radius: 56px;
+            padding: 24px 32px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,200,0.15);
+            border: 1px solid #4a9e7a;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        canvas {
+            display: block;
+            background: radial-gradient(circle at 50% 30%, #1d6a4a, #0a3a2a);
+            border-radius: 24px;
+            box-shadow: 0 12px 28px black;
+            border: 3px solid #5aae7a;
+            cursor: pointer;
+        }
+
+        .info-panel {
+            background: #0a1a12e6;
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 20px 28px;
+            min-width: 240px;
+            text-align: center;
+            border: 1px solid #6aca8a;
+        }
+
+        .score-board {
+            background: #00000066;
+            border-radius: 28px;
+            padding: 12px 18px;
+            margin-bottom: 24px;
+        }
+
+        .scores {
+            display: flex;
+            justify-content: space-between;
+            gap: 28px;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .player-score {
+            color: #f5e56b;
+            text-shadow: 0 0 5px #ffaa2e;
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            color: #b0e0aa;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #2a7a5a;
+            border: none;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border-radius: 60px;
+            cursor: pointer;
+            color: #f0ffe0;
+            transition: 0.05s linear;
+            box-shadow: 0 4px 0 #1a4a3a;
+            flex: 1;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1a4a3a;
+        }
+
+        .active-mode {
+            background: #eab308;
+            color: #1f2a0a;
+            box-shadow: 0 4px 0 #9a6a1a;
+        }
+
+        .reset-btn {
+            background: #aa6a3a;
+            width: 100%;
+            margin-top: 12px;
+            font-size: 1rem;
+            box-shadow: 0 4px 0 #6a3a1a;
+        }
+
+        .controls {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            background: #00000055;
+            border-radius: 28px;
+            padding: 10px;
+        }
+
+        kbd {
+            background: #2a4a3a;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #ffe0aa;
+        }
+
+        .status {
+            margin-top: 16px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: #00000099;
+            border-radius: 2rem;
+            padding: 8px;
+            color: #d4ffaa;
+        }
+
+        @media (max-width: 780px) {
+            .game-wrapper { padding: 16px; }
+            .scores { font-size: 1.5rem; gap: 16px; }
+            button { font-size: 0.7rem; padding: 6px 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="game-container">
+        <canvas id="gameCanvas" width="1000" height="600"></canvas>
+        <div class="info-panel">
+            <div class="score-board">
+                <div class="scores">
+                    <div>🎾 <span id="leftScore">0</span></div>
+                    <div>🏆</div>
+                    <div><span id="rightScore">0</span> 🎾</div>
+                </div>
+                <div class="score-label">LEFT &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; RIGHT</div>
+            </div>
+            <div class="mode-buttons">
+                <button id="pvpBtn" class="active-mode">👥 PvP (2 Players)</button>
+                <button id="vsAIBtn">🤖 VS AI</button>
+            </div>
+            <div class="difficulty-buttons" id="difficultyPanel">
+                <button id="easyBtn">🍃 EASY</button>
+                <button id="mediumBtn" class="active-mode">🔥 MEDIUM</button>
+                <button id="hardBtn">💀 HARD</button>
+            </div>
+            <button id="resetGameBtn" class="reset-btn">🔄 RESET MATCH</button>
+            <div class="controls">
+                <div><strong>🎮 PvP:</strong> LEFT: <kbd>W</kbd> <kbd>S</kbd> &nbsp; RIGHT: <kbd>▲</kbd> <kbd>▼</kbd></div>
+                <div><strong>🤖 VS AI:</strong> You control LEFT (<kbd>W</kbd>/<kbd>S</kbd>) | AI controls RIGHT</div>
+                <div><kbd>R</kbd> restart &nbsp; <kbd>Space/P</kbd> pause</div>
+            </div>
+            <div class="status" id="gameStatusText">▶ TENNIS MODE: PvP</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 1000, H = 600;
+        
+        // Paddle settings
+        const PADDLE_W = 16;
+        const PADDLE_H = 100;
+        let leftPaddleY = H/2 - PADDLE_H/2;
+        let rightPaddleY = H/2 - PADDLE_H/2;
+        const PADDLE_SPEED = 6.5;
+        
+        // Ball
+        let ball = {
+            x: W/2,
+            y: H/2,
+            vx: 5.2,
+            vy: 3.8,
+            radius: 9
+        };
+        
+        // Scores
+        let leftScore = 0;
+        let rightScore = 0;
+        let gameActive = true;
+        let isPaused = false;
+        let gameMode = 'pvp'; // 'pvp' or 'vsAI'
+        let aiDifficulty = 'medium'; // 'easy', 'medium', 'hard'
+        let aiThinking = false;
+        
+        // DOM elements
+        const leftScoreSpan = document.getElementById('leftScore');
+        const rightScoreSpan = document.getElementById('rightScore');
+        const gameStatusSpan = document.getElementById('gameStatusText');
+        const pvpBtn = document.getElementById('pvpBtn');
+        const vsAIBtn = document.getElementById('vsAIBtn');
+        const easyBtn = document.getElementById('easyBtn');
+        const mediumBtn = document.getElementById('mediumBtn');
+        const hardBtn = document.getElementById('hardBtn');
+        const resetBtn = document.getElementById('resetGameBtn');
+        
+        // Keys state
+        const keys = {
+            w: false, s: false,
+            ArrowUp: false, ArrowDown: false
+        };
+        
+        // ---------- GAME LOGIC ----------
+        function resetBall(serveToRight) {
+            ball.x = W/2;
+            ball.y = H/2 + (Math.random() * 60 - 30);
+            let baseSpeedX = serveToRight ? 4.8 : -4.8;
+            ball.vx = baseSpeedX * (Math.random() * 0.4 + 0.8);
+            ball.vy = (Math.random() * 6 - 3);
+            if (Math.abs(ball.vy) < 1.8) ball.vy = ball.vy > 0 ? 2 : -2;
+            if (ball.vx > 0) ball.vx = Math.min(ball.vx, 7.2);
+            else ball.vx = Math.max(ball.vx, -7.2);
+        }
+        
+        function updateScoreUI() {
+            leftScoreSpan.innerText = leftScore;
+            rightScoreSpan.innerText = rightScore;
+        }
+        
+        // AI movement with difficulty
+        function updateAI() {
+            if (gameMode !== 'vsAI' || !gameActive || isPaused) return;
+            
+            let targetY = ball.y - PADDLE_H/2;
+            let mistake = 0;
+            let reactionDelay = 0;
+            
+            switch(aiDifficulty) {
+                case 'easy':
+                    mistake = (Math.random() - 0.5) * 55;
+                    reactionDelay = 0.12;
+                    break;
+                case 'medium':
+                    mistake = (Math.random() - 0.5) * 28;
+                    reactionDelay = 0.05;
+                    break;
+                case 'hard':
+                    mistake = (Math.random() - 0.5) * 12;
+                    reactionDelay = 0;
+                    break;
+            }
+            
+            // Add some predictive error for easy/medium
+            if (aiDifficulty !== 'hard' && Math.random() > 0.7) {
+                mistake += (Math.random() - 0.5) * 40;
+            }
+            
+            targetY += mistake;
+            
+            // Smooth AI movement with speed based on difficulty
+            let aiSpeed = PADDLE_SPEED;
+            if (aiDifficulty === 'easy') aiSpeed = PADDLE_SPEED * 0.65;
+            else if (aiDifficulty === 'medium') aiSpeed = PADDLE_SPEED * 0.85;
+            else aiSpeed = PADDLE_SPEED * 0.98;
+            
+            let diff = targetY - rightPaddleY;
+            if (Math.abs(diff) > aiSpeed) {
+                rightPaddleY += Math.sign(diff) * aiSpeed;
+            } else {
+                rightPaddleY = targetY;
+            }
+            
+            rightPaddleY = Math.min(Math.max(rightPaddleY, 5), H - PADDLE_H - 5);
+        }
+        
+        function updatePaddlesPvP() {
+            if (keys.w && leftPaddleY > 5) leftPaddleY -= PADDLE_SPEED;
+            if (keys.s && leftPaddleY < H - PADDLE_H - 5) leftPaddleY += PADDLE_SPEED;
+            if (keys.ArrowUp && rightPaddleY > 5) rightPaddleY -= PADDLE_SPEED;
+            if (keys.ArrowDown && rightPaddleY < H - PADDLE_H - 5) rightPaddleY += PADDLE_SPEED;
+        }
+        
+        function updatePaddlesVsAI() {
+            if (keys.w && leftPaddleY > 5) leftPaddleY -= PADDLE_SPEED;
+            if (keys.s && leftPaddleY < H - PADDLE_H - 5) leftPaddleY += PADDLE_SPEED;
+            // AI updates separately
+        }
+        
+        function updateBall() {
+            if (!gameActive || isPaused) return;
+            
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+            
+            // Top/bottom walls
+            if (ball.y - ball.radius <= 0) {
+                ball.y = ball.radius;
+                ball.vy = -ball.vy;
+            }
+            if (ball.y + ball.radius >= H) {
+                ball.y = H - ball.radius;
+                ball.vy = -ball.vy;
+            }
+            
+            // Left paddle collision
+            if (ball.vx < 0 && 
+                ball.x - ball.radius <= 40 + PADDLE_W &&
+                ball.x - ball.radius >= 30 &&
+                ball.y + ball.radius >= leftPaddleY &&
+                ball.y - ball.radius <= leftPaddleY + PADDLE_H) {
+                
+                let hitPos = (ball.y - leftPaddleY) / PADDLE_H;
+                let angle = (hitPos - 0.5) * 1.4;
+                let speed = Math.hypot(ball.vx, ball.vy);
+                let newSpeed = Math.min(speed + 0.3, 11);
+                ball.vx = Math.abs(newSpeed * Math.cos(angle));
+                ball.vy = newSpeed * Math.sin(angle);
+                ball.x = 40 + PADDLE_W + ball.radius;
+                ball.vy += (Math.random() - 0.5) * 0.8;
+            }
+            
+            // Right paddle collision
+            if (ball.vx > 0 &&
+                ball.x + ball.radius >= W - 40 - PADDLE_W &&
+                ball.x + ball.radius <= W - 30 &&
+                ball.y + ball.radius >= rightPaddleY &&
+                ball.y - ball.radius <= rightPaddleY + PADDLE_H) {
+                
+                let hitPos = (ball.y - rightPaddleY) / PADDLE_H;
+                let angle = (hitPos - 0.5) * 1.4;
+                let speed = Math.hypot(ball.vx, ball.vy);
+                let newSpeed = Math.min(speed + 0.3, 11);
+                ball.vx = -Math.abs(newSpeed * Math.cos(angle));
+                ball.vy = newSpeed * Math.sin(angle);
+                ball.x = W - 40 - PADDLE_W - ball.radius;
+                ball.vy += (Math.random() - 0.5) * 0.8;
+            }
+            
+            // Score: left misses
+            if (ball.x - ball.radius <= 0) {
+                rightScore++;
+                updateScoreUI();
+                if (rightScore >= 7) {
+                    gameActive = false;
+                    gameStatusSpan.innerHTML = '🏆 RIGHT WINS! Press RESET 🏆';
+                } else {
+                    resetBall(true);
+                }
+            }
+            // Score: right misses
+            if (ball.x + ball.radius >= W) {
+                leftScore++;
+                updateScoreUI();
+                if (leftScore >= 7) {
+                    gameActive = false;
+                    gameStatusSpan.innerHTML = '🏆 LEFT WINS! Press RESET 🏆';
+                } else {
+                    resetBall(false);
+                }
+            }
+        }
+        
+        function updateGame() {
+            if (!gameActive || isPaused) return;
+            
+            if (gameMode === 'pvp') {
+                updatePaddlesPvP();
+            } else {
+                updatePaddlesVsAI();
+                updateAI();
+            }
+            updateBall();
+        }
+        
+        // ---------- RESET FUNCTION ----------
+        function resetMatch() {
+            leftScore = 0;
+            rightScore = 0;
+            gameActive = true;
+            isPaused = false;
+            leftPaddleY = H/2 - PADDLE_H/2;
+            rightPaddleY = H/2 - PADDLE_H/2;
+            updateScoreUI();
+            resetBall(false);
+            
+            if (gameMode === 'pvp') {
+                gameStatusSpan.innerHTML = '▶ TENNIS PvP | First to 7';
+            } else {
+                let diffText = aiDifficulty === 'easy' ? 'EASY' : (aiDifficulty === 'medium' ? 'MEDIUM' : 'HARD');
+                gameStatusSpan.innerHTML = `🤖 VS AI [${diffText}] | You control LEFT`;
+            }
+        }
+        
+        function togglePause() {
+            if (!gameActive) return;
+            isPaused = !isPaused;
+            if (isPaused) {
+                gameStatusSpan.innerHTML = '⏸️ PAUSED | Press Space/P to resume';
+            } else {
+                if (gameMode === 'pvp') {
+                    gameStatusSpan.innerHTML = '▶ PvP Match | First to 7';
+                } else {
+                    let diffText = aiDifficulty === 'easy' ? 'EASY' : (aiDifficulty === 'medium' ? 'MEDIUM' : 'HARD');
+                    gameStatusSpan.innerHTML = `🤖 VS AI [${diffText}] | Playing...`;
+                }
+            }
+        }
+        
+        // ---------- MODE & DIFFICULTY SETTINGS ----------
+        function setMode(mode) {
+            gameMode = mode;
+            if (mode === 'pvp') {
+                pvpBtn.classList.add('active-mode');
+                vsAIBtn.classList.remove('active-mode');
+                gameStatusSpan.innerHTML = '▶ PvP MODE | First to 7 points';
+            } else {
+                vsAIBtn.classList.add('active-mode');
+                pvpBtn.classList.remove('active-mode');
+                let diffText = aiDifficulty === 'easy' ? 'EASY' : (aiDifficulty === 'medium' ? 'MEDIUM' : 'HARD');
+                gameStatusSpan.innerHTML = `🤖 VS AI [${diffText}] | You control LEFT (W/S)`;
+            }
+            resetMatch();
+        }
+        
+        function setDifficulty(diff) {
+            aiDifficulty = diff;
+            easyBtn.classList.remove('active-mode');
+            mediumBtn.classList.remove('active-mode');
+            hardBtn.classList.remove('active-mode');
+            if (diff === 'easy') easyBtn.classList.add('active-mode');
+            else if (diff === 'medium') mediumBtn.classList.add('active-mode');
+            else hardBtn.classList.add('active-mode');
+            
+            if (gameMode === 'vsAI') {
+                let diffText = diff === 'easy' ? 'EASY' : (diff === 'medium' ? 'MEDIUM' : 'HARD');
+                gameStatusSpan.innerHTML = `🤖 VS AI [${diffText}] | You control LEFT`;
+                resetMatch();
+            }
+        }
+        
+        // ---------- DRAWING (Tennis Court) ----------
+        function drawCourt() {
+            ctx.fillStyle = '#1d7a4e';
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = '#f5f0c0';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([12, 18]);
+            ctx.beginPath();
+            ctx.moveTo(W/2, 20);
+            ctx.lineTo(W/2, H-20);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(50, 50);
+            ctx.lineTo(W-50, 50);
+            ctx.lineTo(W-50, H-50);
+            ctx.lineTo(50, H-50);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(W/2, H/2, 45, 0, Math.PI*2);
+            ctx.stroke();
+            ctx.fillStyle = '#f5e67a66';
+            ctx.beginPath();
+            ctx.arc(W/2, H/2, 12, 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = '#c0b080';
+            ctx.fillRect(W/2-5, 25, 10, 30);
+            ctx.fillRect(W/2-5, H-55, 10, 30);
+            ctx.fillStyle = '#ffffffaa';
+            for(let i=0; i<12; i++){
+                ctx.fillRect(W/2-3, 50 + i*45, 6, 28);
+            }
+        }
+        
+        function drawPaddles() {
+            ctx.shadowBlur = 4;
+            ctx.fillStyle = '#e0b85a';
+            ctx.fillRect(40, leftPaddleY, PADDLE_W, PADDLE_H);
+            ctx.fillStyle = '#b87c2a';
+            ctx.fillRect(42, leftPaddleY+8, 5, PADDLE_H-16);
+            ctx.fillStyle = '#e0b85a';
+            ctx.fillRect(W-40-PADDLE_W, rightPaddleY, PADDLE_W, PADDLE_H);
+            ctx.fillStyle = '#b87c2a';
+            ctx.fillRect(W-40-PADDLE_W+2, rightPaddleY+8, 5, PADDLE_H-16);
+            ctx.shadowBlur = 0;
+        }
+        
+        function drawBall() {
+            ctx.shadowBlur = 8;
+            ctx.fillStyle = '#ffee88';
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = '#ffcc44';
+            ctx.beginPath();
+            ctx.arc(ball.x-2, ball.y-2, 3, 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = '#00000066';
+            ctx.beginPath();
+            ctx.arc(ball.x+2, ball.y+3, 2, 0, Math.PI*2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+        
+        function drawScoresOnCourt() {
+            ctx.font = 'bold 42px "Courier New", monospace';
+            ctx.fillStyle = '#faf0b0';
+            ctx.shadowBlur = 0;
+            ctx.fillText(leftScore, W/2 - 90, 75);
+            ctx.fillText(rightScore, W/2 + 60, 75);
+            ctx.font = '16px monospace';
+            ctx.fillStyle = '#ccffaa';
+            if (gameMode === 'vsAI') {
+                ctx.fillText('🤖 AI', W-110, 50);
+                ctx.fillText('YOU', 45, 50);
+            } else {
+                ctx.fillText('P1', 45, 50);
+                ctx.fillText('P2', W-80, 50);
+            }
+            
+            if (isPaused && gameActive) {
+                ctx.fillStyle = 'rgba(0,0,0,0.75)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.font = 'bold 40px monospace';
+                ctx.fillStyle = '#ffee99';
+                ctx.fillText('⏸ PAUSED', W/2-100, H/2);
+                ctx.font = '18px monospace';
+                ctx.fillStyle = '#ddeeff';
+                ctx.fillText('press SPACE or P to resume', W/2-150, H/2+60);
+            }
+            if (!gameActive && !isPaused) {
+                ctx.fillStyle = 'rgba(30,15,10,0.8)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.font = 'bold 38px monospace';
+                ctx.fillStyle = '#ffdd88';
+                ctx.fillText(leftScore > rightScore ? '🏆 LEFT WINS!' : '🏆 RIGHT WINS!', W/2-140, H/2);
+                ctx.font = '16px monospace';
+                ctx.fillStyle = '#ffddaa';
+                ctx.fillText('click RESET or press R', W/2-100, H/2+60);
+            }
+        }
+        
+        function draw() {
+            drawCourt();
+            drawPaddles();
+            drawBall();
+            drawScoresOnCourt();
+        }
+        
+        // ---------- GAME LOOP ----------
+        function gameLoop() {
+            updateGame();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // ---------- EVENT HANDLERS ----------
+        function handleKeyDown(e) {
+            const key = e.key;
+            if (key === 'w' || key === 's' || key === 'ArrowUp' || key === 'ArrowDown' || key === ' ' || key === 'Space' || key === 'p' || key === 'P' || key === 'r' || key === 'R') {
+                e.preventDefault();
+            }
+            
+            if (key === ' ' || key === 'Space' || key === 'p' || key === 'P') {
+                if (gameActive) togglePause();
+                return;
+            }
+            
+            if (key === 'r' || key === 'R') {
+                resetMatch();
+                return;
+            }
+            
+            if (key === 'w') keys.w = true;
+            if (key === 's') keys.s = true;
+            if (key === 'ArrowUp') keys.ArrowUp = true;
+            if (key === 'ArrowDown') keys.ArrowDown = true;
+        }
+        
+        function handleKeyUp(e) {
+            const key = e.key;
+            if (key === 'w') keys.w = false;
+            if (key === 's') keys.s = false;
+            if (key === 'ArrowUp') keys.ArrowUp = false;
+            if (key === 'ArrowDown') keys.ArrowDown = false;
+        }
+        
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+        
+        // Button listeners
+        pvpBtn.addEventListener('click', () => setMode('pvp'));
+        vsAIBtn.addEventListener('click', () => setMode('vsAI'));
+        easyBtn.addEventListener('click', () => setDifficulty('easy'));
+        mediumBtn.addEventListener('click', () => setDifficulty('medium'));
+        hardBtn.addEventListener('click', () => setDifficulty('hard'));
+        resetBtn.addEventListener('click', () => resetMatch());
+        
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+        canvas.addEventListener('touchstart', (e) => e.preventDefault());
+        
+        // Initialize
+        resetMatch();
+        gameLoop();
+    })();
+</script>
+</body>
+</html>

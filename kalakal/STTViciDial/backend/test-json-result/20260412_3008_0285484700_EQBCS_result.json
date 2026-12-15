@@ -1,0 +1,13 @@
+{
+  "iso_date": "20260412",
+  "agent_id": "3008",
+  "contact_number": "0285484700",
+  "account_type": "EQBCS",
+  "transcript": "Thank you for calling Agrocom Savings Bank. Good morning, this is Marcus, I want to help you. First call. Thank you for calling Agrocom Savings Bank. Have a great morning.",
+  "call_outcome": "One-Sided Call",
+  "remarks": "NO_RESPONSE_DETECTED - Initial outreach made to establish contact with the customer with no response or engagement detected.",
+  "full_line": "20260412-NO_RESPONSE_DETECTED - Initial outreach made to establish contact with the customer with no response or engagement detected.-Marcus",
+  "next_action": "",
+  "status": "Uncontacted",
+  "processed_at": "2026-07-02T09:41:16.299072"
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>WasteWise - Dashboard</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <span class="brand">
+                ♻️ WasteWise
+            </span>
+            <div class="user-info">
+                <span>
+                    Welcome, {{ user.username }}
+                </span>
+                <a href="{% url 'logout' %}" class="logout-btn">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="dashboard-title">WasteWise Barangay Dashboard</h1>
+
+        <div class="metrics-grid">
+            <div class="card">
+                <div class="label">Total Collected</div>
+                <div class="value green">{{ total_kg|floatformat:1 }} kg</div>
+            </div>
+            <div class="card">
+                <div class="label">Collections</div>
+                <div class="value purple">{{ total_collections }}</div>
+            </div>
+            <div class="card">
+                <div class="label">Active Household</div>
+                <div class="value orange">{{ active_households }}</div>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <h2>Waste Breakdown by Type</h2>
+            <div class="waste-grid">
+                {% for type, kg in waste_breakdown.items %}
+                <div class="waste-item">
+                    <div class="type">{{ type }}</div>
+                    <div class="kg">{{ kg|floatformat:1 }} kg</div>
+                </div>
+                {% endfor %}    
+            </div>
+        </div>
+
+        <div class="section-box">
+            <h2>🏅 Top Recyclers</h2>
+            <ul class="recycler-list">
+                {% for household in top_recyclers %}
+                <li>
+                    <span>{{ household.resident_name }}</span>
+                    <span class="weight">{{ household.total_weight|floatformat:1}} kg</span>
+                </li>
+                {% empty %}
+                <li>No collections yet</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+
+</body>
+</html>

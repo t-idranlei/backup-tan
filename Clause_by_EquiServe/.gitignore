@@ -1,0 +1,147 @@
+# ============================================================
+#  Clause (by EquiServe) — .gitignore
+#  Prototype: Python + Streamlit + SQLite FTS5 + ChromaDB + Ollama
+#  Stack changed 2026-11-20; search rebuilt 2026-11-25; 8 BASAs indexed 2026-11-26.
+#  See ORCHESTRATION.md.
+# ============================================================
+
+# ------------------------------------------------------------
+# JavaScript / Bun (frontend, kung mag-react tayo)
+# ------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+.bun/
+*.tsbuildinfo
+bun.lockb
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# ------------------------------------------------------------
+# Front-end build output
+# ------------------------------------------------------------
+dist/
+dist-ssr/
+.vite/
+
+# ------------------------------------------------------------
+# Old Tauri/Rust stack (removed 2026-11-20)
+# ------------------------------------------------------------
+/src-tauri/target/
+/src-tauri/gen/
+/.cargo-targets/
+*.msi
+*.dmg
+*.AppImage
+
+# ------------------------------------------------------------
+# AI models — multi-GB, kept locally in models/
+# ------------------------------------------------------------
+*.gguf
+*.ggml
+*.part
+*.download
+/.cache/huggingface/
+.ollama/
+
+# ------------------------------------------------------------
+# Local data — SQLite, ChromaDB, temp
+# ------------------------------------------------------------
+/data/
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/chroma_db/
+# Built by index_basa.py; holds text extracted from the confidential BASA PDFs
+/index/
+/tmp/
+/extracted/
+*.tmp
+
+# ------------------------------------------------------------
+# Secrets / machine-local config
+# ------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.local
+.hf-token
+/settings.json
+/src-tauri/settings.json
+# Streamlit secrets (if API keys ever move out of .env) and Claude Code's personal settings
+.streamlit/secrets.toml
+.claude/settings.local.json
+
+# ------------------------------------------------------------
+# Python
+# ------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+
+# ------------------------------------------------------------
+# Logs and crash dumps
+# ------------------------------------------------------------
+*.log
+logs/
+npm-debug.log*
+bun-debug.log*
+*.dmp
+hs_err_pid*
+
+# ------------------------------------------------------------
+# Editors
+# ------------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ------------------------------------------------------------
+# OS cruft
+# ------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ------------------------------------------------------------
+# Project-specific docs & local notes
+# ------------------------------------------------------------
+HANDOFF.md
+SETUP-SUMMARY-2026-11-20.txt
+# Brand kit (logos, brand guide): kept local
+docs/brand/
+tree.txt
+tree.tx
+
+# ------------------------------------------------------------
+# BASA documents: confidential, so every file type is ignored
+# (PDF, Markdown, Word, Excel…); only sample-*.pdf files are kept
+# ------------------------------------------------------------
+docs/basa/*
+!docs/basa/sample-*.pdf

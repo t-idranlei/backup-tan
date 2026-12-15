@@ -1,0 +1,87 @@
+/* ==========================================================================
+   utilities.css — small one-job helper classes (.flex, .mt-4, .text-sm …)
+
+   Loaded LAST (see src/main.tsx) so a utility on an element always beats
+   the component class next to it, e.g. class="card-header items-start".
+   Spacing values come from the --sp-* tokens in tokens.css.
+   ========================================================================== */
+
+/* ── Display ─────────────────────────────────────────────────────────── */
+.hidden { display: none !important; }
+.inline { display: inline; }
+.block { display: block; }
+
+/* ── Flexbox ─────────────────────────────────────────────────────────── */
+.flex { display: flex; }
+.flex-col { flex-direction: column; } /* pair with .flex */
+.items-start { align-items: flex-start; }
+.items-center { align-items: center; }
+.justify-start { justify-content: flex-start; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+
+.gap-1 { gap: var(--sp-1); }
+.gap-2 { gap: var(--sp-2); }
+.gap-3 { gap: var(--sp-3); }
+.gap-4 { gap: var(--sp-4); }
+.gap-6 { gap: var(--sp-6); }
+
+/* ── Margin ──────────────────────────────────────────────────────────── */
+.m-6 { margin: var(--sp-6); }
+
+.mt-1 { margin-top: var(--sp-1); }
+.mt-2 { margin-top: var(--sp-2); }
+.mt-3 { margin-top: var(--sp-3); }
+.mt-4 { margin-top: var(--sp-4); }
+.mt-6 { margin-top: var(--sp-6); }
+.mt-8 { margin-top: var(--sp-8); }
+
+.mb-1 { margin-bottom: var(--sp-1); }
+.mb-2 { margin-bottom: var(--sp-2); }
+.mb-3 { margin-bottom: var(--sp-3); }
+.mb-4 { margin-bottom: var(--sp-4); }
+.mb-6 { margin-bottom: var(--sp-6); }
+.mb-8 { margin-bottom: var(--sp-8); }
+
+.mr-1 { margin-right: var(--sp-1); }
+
+/* ── Padding ─────────────────────────────────────────────────────────── */
+.p-3 { padding: var(--sp-3); }
+.p-6 { padding: var(--sp-6); }
+.pb-2 { padding-bottom: var(--sp-2); }
+
+/* ── Text ────────────────────────────────────────────────────────────── */
+.text-xs { font-size: var(--fs-xs); }
+.text-sm { font-size: var(--fs-sm); }
+.font-bold { font-weight: 600; }
+.mono { font-family: var(--font-mono); }
+.uppercase { text-transform: uppercase; letter-spacing: 0.05em; }
+
+.text-muted { color: var(--text-muted); }
+.text-secondary { color: var(--text-secondary); }
+.text-primary { color: var(--blue-600); }
+.text-danger { color: var(--danger-fg); }
+
+.label-uppercase {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--blue-600);
+}
+
+.hover\:underline:hover { text-decoration: underline; }
+
+/* ── Borders ─────────────────────────────────────────────────────────── */
+.rounded { border-radius: var(--radius); }
+.border-b { border-bottom: 1px solid var(--border); }
+
+/* ── Interaction ─────────────────────────────────────────────────────── */
+.cursor-pointer { cursor: pointer; }
+
+.transition-colors {
+  transition:
+    background-color var(--t-fast),
+    border-color var(--t-fast);
+}

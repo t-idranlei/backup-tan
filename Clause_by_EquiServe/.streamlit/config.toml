@@ -1,0 +1,7 @@
+[server]
+# Skip the first-run email prompt, which tries to write to %USERPROFILE%\.streamlit
+# (blocked on this machine). Open http://localhost:8501 yourself.
+headless = true
+
+[browser]
+gatherUsageStats = false

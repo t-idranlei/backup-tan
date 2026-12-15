@@ -1,0 +1,12 @@
+{
+  "iso_date": "20260622",
+  "agent_id": "123456",
+  "contact_number": "09123456789",
+  "account_type": "PrePayment",
+  "transcript": "Agent asterisk good morning. This is Anna from ABC Finance Collections Department. May I speak with Mr. Cruz? Customer asterisk speaking. Agent asterisk thank you. For security, may I verify your date of birth? Customer asterisk June 15, 1995. Agent asterisk thank you. I'm calling regarding your account. Our records show that your payment due on June 1 has not yet been received. Is there any issue we can help with? Customer asterisk I've been experiencing financial difficulties. Agent asterisk I understand. Our goal is to help you keep your account current. Are you able to make a payment today or would a payment arrangement work better? Customer asterisk I can pay half this week and the rest next week. Agent asterisk that arrangement is acceptable. I'll note it on your account. Please ensure the payments are made on the agreed dates to avoid additional charges. Customer asterisk understood. Thank you. Agent asterisk you're welcome. Have a great day. Customer asterisk goodbye.",
+  "call_outcome": "Completed",
+  "remarks": "20220615-Customer owes from June 1, paid half today and rest next week, experiencing financial difficulties-AgentAnna",
+  "next_action": "",
+  "status": "Contacted",
+  "processed_at": "2026-06-23T10:20:40.758020"
+}

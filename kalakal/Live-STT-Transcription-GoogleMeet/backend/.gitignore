@@ -1,0 +1,11 @@
+.env
+venv/
+data/
+requirements.txt
+tests/
+run.py
+app/__init__.py
+__pycache__/
+truncate_db.py
+view_db.py
+db_settings/

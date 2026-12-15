@@ -1,0 +1,13 @@
+{
+  "iso_date": "20260701",
+  "agent_id": "6003",
+  "contact_number": "09209083785",
+  "account_type": "MEDILINK",
+  "transcript": "Thank you for calling Medellin. This is Andy. How may I help you? Good morning. Good morning, ma'am, Andy. Ma'am, good morning, ha? Okay, po. Test call, po. Test call, ma'am. Okay, po. Okay, po. Test call, ma'am. Okay. Thank you, po. Bye-bye. Thank you for calling Medellin. Have a good day.",
+  "call_outcome": "Completed",
+  "remarks": "TEST_CALL_DETECTED; NO_RESPONSE_DETECTED.",
+  "full_line": "20260701-TEST_CALL_DETECTED; NO_RESPONSE_DETECTED.-Andy",
+  "next_action": "",
+  "status": "Contacted",
+  "processed_at": "2026-07-01T13:16:18.593648"
+}

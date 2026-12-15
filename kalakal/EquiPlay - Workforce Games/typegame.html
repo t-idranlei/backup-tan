@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>⚡ TYPING ARENA | Fast-Paced Word Shooter</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a2a 0%, #0a0a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', 'Fira Code', 'VT323', monospace;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            background: #000000aa;
+            backdrop-filter: blur(4px);
+            border-radius: 48px;
+            padding: 24px 32px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,200,0.1);
+            border: 1px solid #4a8aca;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        canvas {
+            display: block;
+            background: #0a0f1a;
+            border-radius: 24px;
+            box-shadow: 0 12px 28px black;
+            border: 3px solid #5a9aca;
+            cursor: pointer;
+        }
+
+        .info-panel {
+            background: #0f1422cc;
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 20px 28px;
+            min-width: 260px;
+            text-align: center;
+            border: 1px solid #5a9aca;
+        }
+
+        .stat-card {
+            background: #00000066;
+            border-radius: 28px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            color: #aad4ff;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #f5e56b;
+            text-shadow: 0 0 8px #ffaa2e;
+            line-height: 1;
+        }
+
+        .typing-area {
+            background: #010510cc;
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin: 20px 0;
+            border: 2px solid #5a9aca;
+        }
+
+        .current-word {
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: 4px;
+            color: #88ffaa;
+            font-family: monospace;
+            background: #00000088;
+            padding: 10px;
+            border-radius: 20px;
+        }
+
+        .input-area {
+            margin-top: 12px;
+        }
+
+        input {
+            background: #0a0f1a;
+            border: 2px solid #5a9aca;
+            padding: 12px 20px;
+            font-size: 1.3rem;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            color: #d4ffaa;
+            border-radius: 60px;
+            width: 100%;
+            outline: none;
+            letter-spacing: 1px;
+        }
+
+        input:focus {
+            border-color: #ffcc44;
+            box-shadow: 0 0 10px #ffaa44;
+        }
+
+        .difficulty-row {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #2a5a7a;
+            border: none;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border-radius: 60px;
+            cursor: pointer;
+            color: #f0f0ff;
+            transition: 0.05s linear;
+            box-shadow: 0 4px 0 #1a3a5a;
+            flex: 1;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1a3a5a;
+        }
+
+        .active-diff {
+            background: #eab308;
+            color: #1f1a0a;
+            box-shadow: 0 4px 0 #9a6a1a;
+        }
+
+        .reset-btn {
+            background: #aa6a3a;
+            width: 100%;
+            margin-top: 12px;
+            font-size: 1rem;
+            box-shadow: 0 4px 0 #6a3a1a;
+        }
+
+        .controls {
+            margin-top: 16px;
+            font-size: 0.7rem;
+            background: #00000055;
+            border-radius: 28px;
+            padding: 10px;
+        }
+
+        kbd {
+            background: #2a2a3a;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #ffe0aa;
+        }
+
+        .status {
+            margin-top: 16px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: #00000099;
+            border-radius: 2rem;
+            padding: 8px;
+            color: #facc15;
+        }
+
+        @media (max-width: 780px) {
+            .game-wrapper { padding: 16px; }
+            .stat-value { font-size: 2rem; }
+            .current-word { font-size: 1.5rem; }
+            input { font-size: 1rem; padding: 8px 16px; }
+            button { font-size: 0.7rem; padding: 6px 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+        <div class="info-panel">
+            <div class="stat-card">
+                <div class="stat-label">🎯 SCORE</div>
+                <div class="stat-value" id="scoreValue">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">⚡ COMBO</div>
+                <div class="stat-value" id="comboValue">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">💀 MISSED</div>
+                <div class="stat-value" id="missedValue">0</div>
+            </div>
+            
+            <div class="typing-area">
+                <div class="current-word" id="currentWord">----</div>
+                <div class="input-area">
+                    <input type="text" id="wordInput" placeholder="type here..." autocomplete="off">
+                </div>
+            </div>
+
+            <div class="difficulty-row">
+                <button id="easyBtn">🍃 EASY</button>
+                <button id="mediumBtn" class="active-diff">🔥 MEDIUM</button>
+                <button id="hardBtn">💀 HARD</button>
+            </div>
+            <button id="resetGameBtn" class="reset-btn">🔄 NEW GAME</button>
+            <div class="controls">
+                <div>⌨️ Type the word → press <kbd>ENTER</kbd> or <kbd>SPACE</kbd></div>
+                <div>💥 Destroy words before they reach the bottom!</div>
+                <div>🔥 Combo multiplier = higher score!</div>
+            </div>
+            <div class="status" id="gameStatus">▶ TYPING ARENA - READY!</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // Canvas setup
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 800, H = 500;
+        
+        // Word bank (common english words + tech + fun)
+        const WORD_BANK = [
+            "CODE", "DATA", "GAME", "FAST", "KEY", "TYPE", "WORD", "SHOOT", "CLICK", "SPEED",
+            "PYTHON", "JAVA", "RUST", "SWIFT", "HTML", "CSS", "NODE", "REACT", "VUE", "ANGULAR",
+            "GIT", "CLOUD", "AI", "ML", "DEV", "OPS", "FIRE", "STORM", "BLAZE", "THUNDER",
+            "NINJA", "GHOST", "CYBER", "HACK", "ZERO", "OMEGA", "DELTA", "SIGMA", "ALPHA", "BETA"
+        ];
+        
+        // Difficulty settings
+        const DIFFICULTY = {
+            easy: { spawnDelay: 85, speed: 1.1, maxWords: 8, wordBankSize: 25 },
+            medium: { spawnDelay: 60, speed: 1.8, maxWords: 12, wordBankSize: 40 },
+            hard: { spawnDelay: 40, speed: 2.8, maxWords: 16, wordBankSize: 50 }
+        };
+        
+        let currentDifficulty = 'medium';
+        let spawnInterval = null;
+        let animationId = null;
+        
+        // Game state
+        let activeWords = [];      // { word, x, y, speed }
+        let score = 0;
+        let combo = 0;
+        let missed = 0;
+        let gameActive = true;
+        let currentTargetWord = null;  // the word player needs to type
+        let lastWordTyped = "";
+        
+        // DOM elements
+        const scoreSpan = document.getElementById('scoreValue');
+        const comboSpan = document.getElementById('comboValue');
+        const missedSpan = document.getElementById('missedValue');
+        const currentWordSpan = document.getElementById('currentWord');
+        const wordInput = document.getElementById('wordInput');
+        const gameStatusSpan = document.getElementById('gameStatus');
+        const easyBtn = document.getElementById('easyBtn');
+        const mediumBtn = document.getElementById('mediumBtn');
+        const hardBtn = document.getElementById('hardBtn');
+        const resetBtn = document.getElementById('resetGameBtn');
+        
+        // Helper: get random word from bank (based on difficulty)
+        function getRandomWord() {
+            const bankSize = DIFFICULTY[currentDifficulty].wordBankSize;
+            const available = WORD_BANK.slice(0, bankSize);
+            return available[Math.floor(Math.random() * available.length)];
+        }
+        
+        // Spawn a new word at random X position (top of canvas)
+        function spawnWord() {
+            if (!gameActive) return;
+            if (activeWords.length >= DIFFICULTY[currentDifficulty].maxWords) return;
+            
+            const word = getRandomWord();
+            const x = 50 + Math.random() * (W - 150);
+            const speed = DIFFICULTY[currentDifficulty].speed;
+            activeWords.push({
+                word: word,
+                x: x,
+                y: 40,
+                speed: speed,
+                width: 0  // will calculate on draw
+            });
+        }
+        
+        // Remove a word (typed or missed)
+        function removeWord(index, wasTyped = true) {
+            if (index < 0 || index >= activeWords.length) return false;
+            const wordObj = activeWords[index];
+            if (wasTyped) {
+                // Increase score with combo multiplier
+                const basePoints = wordObj.word.length * 10;
+                const multiplier = 1 + (combo * 0.1);
+                const addScore = Math.floor(basePoints * multiplier);
+                score += addScore;
+                combo++;
+                updateUI();
+                
+                // Visual feedback: flash effect
+                gameStatusSpan.innerHTML = `✓ +${addScore} (${combo}x combo!)`;
+                setTimeout(() => {
+                    if (gameActive) gameStatusSpan.innerHTML = "▶ TYPING ARENA";
+                }, 800);
+            } else {
+                // Missed word: reset combo, increase missed counter
+                combo = 0;
+                missed++;
+                updateUI();
+                gameStatusSpan.innerHTML = `❌ MISSED! Combo reset.`;
+                setTimeout(() => {
+                    if (gameActive) gameStatusSpan.innerHTML = "▶ TYPING ARENA";
+                }, 800);
+            }
+            activeWords.splice(index, 1);
+            
+            // Check game over condition
+            if (missed >= 15) {
+                gameActive = false;
+                if (spawnInterval) clearInterval(spawnInterval);
+                gameStatusSpan.innerHTML = "💀 GAME OVER! Press NEW GAME 💀";
+                currentWordSpan.innerHTML = "GAME OVER";
+                wordInput.disabled = true;
+            }
+            return true;
+        }
+        
+        // Update UI stats
+        function updateUI() {
+            scoreSpan.innerText = score;
+            comboSpan.innerText = combo;
+            missedSpan.innerText = missed;
+        }
+        
+        // Find the word that matches player input (case-insensitive)
+        function findWordByTyped(typed) {
+            const upperTyped = typed.toUpperCase().trim();
+            if (upperTyped === "") return -1;
+            for (let i = 0; i < activeWords.length; i++) {
+                if (activeWords[i].word.toUpperCase() === upperTyped) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+        
+        // Handle player typing
+        function onWordSubmit() {
+            if (!gameActive) return;
+            const typed = wordInput.value;
+            if (typed.trim() === "") {
+                wordInput.value = "";
+                return;
+            }
+            
+            const index = findWordByTyped(typed);
+            if (index !== -1) {
+                removeWord(index, true);
+                wordInput.value = "";
+                // Optional: small auto-focus stays
+                wordInput.focus();
+            } else {
+                // Wrong word: decrease combo slightly, but don't reset entirely
+                if (combo > 0) combo = Math.max(0, combo - 1);
+                updateUI();
+                gameStatusSpan.innerHTML = `⚠️ wrong word! combo -1`;
+                setTimeout(() => {
+                    if (gameActive) gameStatusSpan.innerHTML = "▶ TYPING ARENA";
+                }, 500);
+                wordInput.value = "";
+                wordInput.focus();
+            }
+        }
+        
+        // Update word positions (move down)
+        function updateWordPositions() {
+            if (!gameActive) return;
+            for (let i = 0; i < activeWords.length; i++) {
+                activeWords[i].y += activeWords[i].speed;
+                // If word reaches bottom (H - 60), it's missed
+                if (activeWords[i].y > H - 60) {
+                    removeWord(i, false);
+                    i--; // adjust index after removal
+                }
+            }
+        }
+        
+        // Set current target word for display (show the first active word or none)
+        function updateTargetDisplay() {
+            if (activeWords.length > 0 && gameActive) {
+                currentWordSpan.innerHTML = activeWords[0].word;
+                currentTargetWord = activeWords[0].word;
+            } else if (gameActive) {
+                currentWordSpan.innerHTML = "✨ READY ✨";
+                currentTargetWord = null;
+            }
+        }
+        
+        // ---------- DRAWING (Neon Typing Shooter Style) ----------
+        function drawBackground() {
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#0a0f1a');
+            grad.addColorStop(1, '#0a1225');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+            
+            // grid lines
+            ctx.strokeStyle = '#1a2a4a';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < W; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, H);
+                ctx.stroke();
+            }
+            for (let i = 0; i < H; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(W, i);
+                ctx.stroke();
+            }
+            
+            // danger zone at bottom
+            ctx.fillStyle = '#ff000022';
+            ctx.fillRect(0, H - 70, W, 70);
+            ctx.fillStyle = '#ff000044';
+            ctx.fillRect(0, H - 60, W, 10);
+        }
+        
+        function drawWords() {
+            for (let w of activeWords) {
+                // measure text width
+                ctx.font = `bold 28px 'Courier New', monospace`;
+                const metrics = ctx.measureText(w.word);
+                const textWidth = metrics.width;
+                const padding = 16;
+                const boxW = textWidth + padding;
+                const boxH = 48;
+                
+                // glow effect
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#00aaff';
+                // background pill
+                ctx.fillStyle = '#1a2a4aaa';
+                ctx.beginPath();
+                ctx.roundRect(w.x - boxW/2, w.y - boxH/2 + 10, boxW, boxH, 24);
+                ctx.fill();
+                
+                // word text
+                ctx.fillStyle = '#88ffdd';
+                ctx.font = `bold 28px 'Courier New', monospace`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(w.word, w.x, w.y + 12);
+                
+                // small accent
+                ctx.fillStyle = '#44ccff';
+                ctx.font = `16px monospace`;
+                ctx.fillText(`⚡`, w.x - boxW/2 + 12, w.y + 8);
+                
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        function drawUItext() {
+            ctx.font = '20px monospace';
+            ctx.fillStyle = '#aad4ff';
+            ctx.fillText("⌨️ TYPE THE WORDS!", 25, 50);
+            ctx.font = '14px monospace';
+            ctx.fillStyle = '#88aacc';
+            ctx.fillText("enemy words fall → type to destroy", 25, 85);
+            
+            if (!gameActive) {
+                ctx.fillStyle = 'rgba(0,0,0,0.8)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.font = 'bold 42px monospace';
+                ctx.fillStyle = '#ffaa66';
+                ctx.fillText('GAME OVER', W/2-120, H/2);
+                ctx.font = '18px monospace';
+                ctx.fillStyle = '#dddd99';
+                ctx.fillText('press NEW GAME to continue', W/2-130, H/2+60);
+            }
+        }
+        
+        // Helper: roundRect
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.moveTo(x+r, y);
+                this.lineTo(x+w-r, y);
+                this.quadraticCurveTo(x+w, y, x+w, y+r);
+                this.lineTo(x+w, y+h-r);
+                this.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+                this.lineTo(x+r, y+h);
+                this.quadraticCurveTo(x, y+h, x, y+h-r);
+                this.lineTo(x, y+r);
+                this.quadraticCurveTo(x, y, x+r, y);
+                return this;
+            };
+        }
+        
+        function draw() {
+            drawBackground();
+            drawWords();
+            drawUItext();
+        }
+        
+        // ---------- GAME LOOP ----------
+        function gameLoop() {
+            if (gameActive) {
+                updateWordPositions();
+                updateTargetDisplay();
+            }
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // ---------- RESET GAME ----------
+        function resetGame() {
+            if (spawnInterval) clearInterval(spawnInterval);
+            activeWords = [];
+            score = 0;
+            combo = 0;
+            missed = 0;
+            gameActive = true;
+            wordInput.disabled = false;
+            wordInput.value = "";
+            updateUI();
+            currentWordSpan.innerHTML = "✨ READY ✨";
+            gameStatusSpan.innerHTML = "▶ TYPING ARENA - GO!";
+            wordInput.focus();
+            
+            // restart spawn timer based on difficulty
+            const delay = DIFFICULTY[currentDifficulty].spawnDelay;
+            spawnInterval = setInterval(() => {
+                if (gameActive) spawnWord();
+            }, delay);
+        }
+        
+        // Change difficulty
+        function setDifficulty(diff) {
+            currentDifficulty = diff;
+            easyBtn.classList.remove('active-diff');
+            mediumBtn.classList.remove('active-diff');
+            hardBtn.classList.remove('active-diff');
+            if (diff === 'easy') easyBtn.classList.add('active-diff');
+            else if (diff === 'medium') mediumBtn.classList.add('active-diff');
+            else hardBtn.classList.add('active-diff');
+            
+            resetGame();
+        }
+        
+        // ---------- EVENT HANDLERS ----------
+        wordInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onWordSubmit();
+            }
+        });
+        
+        resetBtn.addEventListener('click', () => {
+            resetGame();
+        });
+        
+        easyBtn.addEventListener('click', () => setDifficulty('easy'));
+        mediumBtn.addEventListener('click', () => setDifficulty('medium'));
+        hardBtn.addEventListener('click', () => setDifficulty('hard'));
+        
+        // Start game
+        resetGame();
+        gameLoop();
+        
+        // Focus input on canvas click
+        canvas.addEventListener('click', () => {
+            wordInput.focus();
+        });
+        
+        // Prevent context menu
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    })();
+</script>
+</body>
+</html>

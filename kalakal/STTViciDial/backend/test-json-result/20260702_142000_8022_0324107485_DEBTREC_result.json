@@ -1,0 +1,13 @@
+{
+  "iso_date": "20260702",
+  "agent_id": "8022",
+  "contact_number": "0324107485",
+  "account_type": "DEBTREC",
+  "transcript": "Hello, LR. Good afternoon. Hi, good afternoon. Si Sarah to sa SDD. Sino yung kausap ko kanina? Si Ma'am Rhea po, ma'am. Rhea, anong position niya dyan? Ba't ganyan siya kausap? Bakit siya bastos? Siya po yung admin manager, ma'am. Oo, bakit ganyan siya makipag-usap? Hindi ko po narinig yung pag-uusap niyo, ma'am. Makisabi sa kanya ha. Huwag siyang bastos kausap, ha. Sige, ma'am. Okay. Sige. Thank you, ma'am. Sige. Sige na po. Okay lang. Sige. Ba-bye. Thank you, ma'am.",
+  "call_outcome": "One-Sided Call",
+  "remarks": "The customer, Ma'am Rhea, was uncooperative and dismissive during the call, instructing the agent to speak with her again without providing further information or responding to questions. NO_RESPONSE_DETECTED. The conversation consisted mainly of one-sided exchanges with minimal engagement.",
+  "full_line": "20260702-The customer, Ma'am Rhea, was uncooperative and dismissive during the call, instructing the agent to speak with her again without providing further information or responding to questions. NO_RESPONSE_DETECTED. The conversation consisted mainly of one-sided exchanges with minimal engagement.-UNKNOWN",
+  "next_action": "",
+  "status": "Uncontacted",
+  "processed_at": "2026-07-02T14:23:21.231691"
+}

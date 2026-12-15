@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+sqlalchemy
+google-genai
+PyPDF2
+python-multipart

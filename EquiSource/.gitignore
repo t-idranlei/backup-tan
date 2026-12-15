@@ -1,0 +1,99 @@
+﻿# â”€â”€â”€ Dependencies â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+node_modules/
+.pnp
+.pnp.js
+
+# â”€â”€â”€ Env files â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# â”€â”€â”€ Build outputs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+dist/
+build/
+out/
+.next/
+.nuxt/
+.vite/
+.cache/
+
+# â”€â”€â”€ Logs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log.*
+
+# â”€â”€â”€ Uploads (keep folder, ignore files) â”€â”€â”€â”€â”€â”€â”€â”€â”€
+backend/uploads/**/*
+!backend/uploads/**/.gitkeep
+!backend/uploads/job_descriptions/.gitkeep
+
+# â”€â”€â”€ OS / System â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# â”€â”€â”€ Editor / IDE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# â”€â”€â”€ Test / Coverage â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+coverage/
+.nyc_output/
+
+# â”€â”€â”€ ESLint / Prettier cache â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+.eslintcache
+.prettiercache
+
+# â”€â”€â”€ Temp / Misc â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+*.tmp
+*.temp
+.tmp/
+.cache/
+.eslintcache
+
+# â”€â”€â”€ Docs / Local notes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# (Keep HANDOFF.md tracked â€” uncomment if you want it local-only)
+HANDOFF.md
+
+# Database dumps & backups (never commit)
+dump_emergency_*.sql
+*.sql
+!backend/src/migrations/*.sql
+!backend/src/seeders/*.sql
+backups/
+
+# Debug/temp output
+tree.txt
+tree-output.txt
+
+# Docker local data (if we ever volume-mount here)
+docker/mysql/data/
+
+# Database dumps (never commit â€” contain sensitive data)
+/dump_emergency_*.sql
+/dump_*.sql
+*.sql.bak
+backups/
+
+# ...but DO track seed/init SQL that's part of the repo:
+!docker/mysql/init/*.sql
+
+# Docker secrets
+.env
+.env.docker

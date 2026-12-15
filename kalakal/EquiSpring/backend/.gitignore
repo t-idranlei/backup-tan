@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Uploads (user files)
+uploads/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+
+# Data (sensitive)
+data.csv
+*.csv
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Runtime
+pids/
+*.pid
+*.seed
+
+# Build
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Cache
+.cache/
+.parcel-cache/
+
+test-connection.js
+seed-from-csv.js
+test-output.jpg
+test-signature.png
+test-qr.js
+
+/venv

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🎯 PINBALL ARCADE | Flippers · Bumpers · Ramps</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0a1a 0%, #050510 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', 'VT323', monospace;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            background: #000000aa;
+            backdrop-filter: blur(8px);
+            border-radius: 56px;
+            padding: 24px 32px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.6);
+            border: 2px solid #ff44aa;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        canvas {
+            display: block;
+            background: #0a0a2a;
+            border-radius: 24px;
+            box-shadow: 0 15px 30px black;
+            border: 3px solid #ff44aa;
+            cursor: pointer;
+        }
+
+        .info-panel {
+            background: #0f1422cc;
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 20px 28px;
+            min-width: 220px;
+            text-align: center;
+            border: 1px solid #ff44aa;
+        }
+
+        .stat-card {
+            background: #00000066;
+            border-radius: 28px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            color: #ff88dd;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #f5e56b;
+            text-shadow: 0 0 8px #ffaa2e;
+            line-height: 1;
+        }
+
+        button {
+            background: #ff44aa;
+            border: none;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 1.1rem;
+            padding: 10px 20px;
+            border-radius: 60px;
+            margin-top: 12px;
+            cursor: pointer;
+            color: #1f1a0a;
+            transition: 0.05s linear;
+            box-shadow: 0 5px 0 #aa2a6a;
+            width: 100%;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #aa2a6a;
+        }
+
+        .controls {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            background: #00000055;
+            border-radius: 28px;
+            padding: 10px;
+        }
+
+        kbd {
+            background: #2a2a3a;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #ffe0aa;
+        }
+
+        .status {
+            background: #010510cc;
+            border-radius: 2rem;
+            padding: 8px;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #ff88dd;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 780px) {
+            .game-wrapper { padding: 16px; }
+            .stat-value { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="game-container">
+        <canvas id="gameCanvas" width="700" height="700"></canvas>
+        <div class="info-panel">
+            <div class="stat-card">
+                <div class="stat-label">🎯 SCORE</div>
+                <div class="stat-value" id="scoreValue">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">💥 MULTIPLIER</div>
+                <div class="stat-value" id="multiplierValue">1x</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">⚡ BALLS</div>
+                <div class="stat-value" id="ballsValue">3</div>
+            </div>
+            <button id="resetBtn">🔄 NEW GAME</button>
+            <div class="controls">
+                <div>🎮 <kbd>←</kbd> LEFT FLIP &nbsp; <kbd>→</kbd> RIGHT FLIP</div>
+                <div>🚀 <kbd>↑</kbd> or <kbd>Space</kbd> LAUNCH</div>
+                <div>💥 Hit bumpers + ramps for points!</div>
+            </div>
+            <div class="status" id="gameStatus">🎯 PINBALL · PRESS ↑ TO LAUNCH</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 700, H = 700;
+        
+        // ---------- PINBALL PHYSICS ----------
+        const GRAVITY = 0.45;
+        const BOUNCE_DAMP = 0.88;
+        const WALL_BOUNCE = 0.95;
+        
+        let ball = {
+            x: W/2,
+            y: H - 120,
+            vx: 0,
+            vy: 0,
+            radius: 7,
+            active: true
+        };
+        
+        // Flippers
+        let leftFlipperAngle = 0.4;   // resting angle
+        let rightFlipperAngle = -0.4;
+        const FLIPPER_LEN = 65;
+        const FLIPPER_WIDTH = 12;
+        const LEFT_FLIPPER_PIVOT = { x: 180, y: H - 95 };
+        const RIGHT_FLIPPER_PIVOT = { x: W - 180, y: H - 95 };
+        
+        // Game state
+        let score = 0;
+        let multiplier = 1;
+        let ballsLeft = 3;
+        let gameActive = true;
+        let ballLaunched = false;
+        let launchTimer = null;
+        
+        // Bumpers (3 classic pop bumpers)
+        let bumpers = [
+            { x: 250, y: 280, radius: 22, points: 100, active: true },
+            { x: W/2, y: 220, radius: 22, points: 100, active: true },
+            { x: 450, y: 280, radius: 22, points: 100, active: true }
+        ];
+        
+        // Ramp trigger zones (simulated)
+        let ramps = [
+            { x: 150, y: 180, w: 30, h: 15, points: 250, hit: false, name: "LEFT RAMP" },
+            { x: W - 180, y: 180, w: 30, h: 15, points: 250, hit: false, name: "RIGHT RAMP" },
+            { x: W/2 - 25, y: 130, w: 50, h: 12, points: 500, hit: false, name: "CENTER RAMP" }
+        ];
+        
+        // Rollover lanes (top)
+        let rollovers = [
+            { x: 140, y: 85, w: 20, h: 12, points: 50, hit: false },
+            { x: W/2 - 10, y: 75, w: 20, h: 12, points: 75, hit: false },
+            { x: W - 160, y: 85, w: 20, h: 12, points: 50, hit: false }
+        ];
+        
+        // Outlane triggers (drain)
+        let leftOutlane = { x: 50, y: H - 60, w: 50, h: 40 };
+        let rightOutlane = { x: W - 100, y: H - 60, w: 50, h: 40 };
+        
+        // DOM elements
+        const scoreSpan = document.getElementById('scoreValue');
+        const multiplierSpan = document.getElementById('multiplierValue');
+        const ballsSpan = document.getElementById('ballsValue');
+        const gameStatusSpan = document.getElementById('gameStatus');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Keys for flippers
+        const keys = { left: false, right: false };
+        
+        function updateUI() {
+            scoreSpan.innerText = score;
+            multiplierSpan.innerText = `${multiplier}x`;
+            ballsSpan.innerText = ballsLeft;
+        }
+        
+        function addPoints(pts) {
+            score += pts * multiplier;
+            updateUI();
+        }
+        
+        function increaseMultiplier() {
+            if (multiplier < 5) {
+                multiplier++;
+                multiplierSpan.innerText = `${multiplier}x`;
+                gameStatusSpan.innerHTML = `🎯 MULTIPLIER x${multiplier}!`;
+                setTimeout(() => {
+                    if (gameActive) gameStatusSpan.innerHTML = "🎯 PINBALL · FLIP TO PLAY";
+                }, 800);
+            }
+        }
+        
+        function resetMultiplier() {
+            multiplier = 1;
+            multiplierSpan.innerText = `1x`;
+        }
+        
+        // Launch ball
+        function launchBall() {
+            if (!gameActive) return;
+            if (ballLaunched) return;
+            if (ballsLeft <= 0) return;
+            
+            ballLaunched = true;
+            ball.active = true;
+            ball.x = W/2;
+            ball.y = H - 80;
+            ball.vx = (Math.random() - 0.5) * 2;
+            ball.vy = -11;
+            gameStatusSpan.innerHTML = "🎯 BALL LAUNCHED! USE FLIPPERS";
+        }
+        
+        // Lose ball
+        function loseBall() {
+            if (!gameActive) return;
+            ball.active = false;
+            ballLaunched = false;
+            ballsLeft--;
+            updateUI();
+            resetMultiplier();
+            
+            // Reset ramp/rollover hit states
+            for (let r of ramps) r.hit = false;
+            for (let r of rollovers) r.hit = false;
+            
+            if (ballsLeft <= 0) {
+                gameActive = false;
+                gameStatusSpan.innerHTML = `💀 GAME OVER! FINAL SCORE: ${score} 💀`;
+            } else {
+                gameStatusSpan.innerHTML = `⚡ BALL LOST! ${ballsLeft} balls left. Press ↑ to launch`;
+                ballLaunched = false;
+                // Reset ball position for next launch
+                ball.x = W/2;
+                ball.y = H - 80;
+                ball.vx = 0;
+                ball.vy = 0;
+            }
+        }
+        
+        // Flipper physics update
+        function updateFlippers() {
+            // Left flipper (key A or Left Arrow)
+            if (keys.left) {
+                leftFlipperAngle = Math.min(leftFlipperAngle + 0.12, 1.2);
+            } else {
+                leftFlipperAngle = Math.max(leftFlipperAngle - 0.08, 0.25);
+            }
+            
+            // Right flipper (key D or Right Arrow)
+            if (keys.right) {
+                rightFlipperAngle = Math.max(rightFlipperAngle - 0.12, -1.2);
+            } else {
+                rightFlipperAngle = Math.min(rightFlipperAngle + 0.08, -0.25);
+            }
+        }
+        
+        // Collision with flippers
+        function handleFlipperCollision() {
+            if (!ball.active) return;
+            
+            // Left flipper collision detection
+            let angle = leftFlipperAngle;
+            let tipX = LEFT_FLIPPER_PIVOT.x + Math.cos(angle) * FLIPPER_LEN;
+            let tipY = LEFT_FLIPPER_PIVOT.y + Math.sin(angle) * FLIPPER_LEN;
+            
+            // Check distance from ball to flipper line
+            let dx = ball.x - LEFT_FLIPPER_PIVOT.x;
+            let dy = ball.y - LEFT_FLIPPER_PIVOT.y;
+            let flipperDx = tipX - LEFT_FLIPPER_PIVOT.x;
+            let flipperDy = tipY - LEFT_FLIPPER_PIVOT.y;
+            let len = Math.hypot(flipperDx, flipperDy);
+            let t = (dx * flipperDx + dy * flipperDy) / (len * len);
+            t = Math.max(0, Math.min(1, t));
+            let closestX = LEFT_FLIPPER_PIVOT.x + t * flipperDx;
+            let closestY = LEFT_FLIPPER_PIVOT.y + t * flipperDy;
+            let dist = Math.hypot(ball.x - closestX, ball.y - closestY);
+            
+            if (dist < ball.radius + FLIPPER_WIDTH/2) {
+                // Apply force outward from flipper
+                let anglePerp = angle + Math.PI/2;
+                let force = 8 + Math.abs(ball.vy) * 0.5;
+                ball.vx += Math.cos(anglePerp) * force;
+                ball.vy += Math.sin(anglePerp) * force;
+                // Ensure ball goes upward
+                ball.vy = Math.min(ball.vy, -4);
+                addPoints(25);
+            }
+            
+            // Right flipper
+            angle = rightFlipperAngle;
+            tipX = RIGHT_FLIPPER_PIVOT.x + Math.cos(angle) * FLIPPER_LEN;
+            tipY = RIGHT_FLIPPER_PIVOT.y + Math.sin(angle) * FLIPPER_LEN;
+            dx = ball.x - RIGHT_FLIPPER_PIVOT.x;
+            dy = ball.y - RIGHT_FLIPPER_PIVOT.y;
+            flipperDx = tipX - RIGHT_FLIPPER_PIVOT.x;
+            flipperDy = tipY - RIGHT_FLIPPER_PIVOT.y;
+            len = Math.hypot(flipperDx, flipperDy);
+            t = (dx * flipperDx + dy * flipperDy) / (len * len);
+            t = Math.max(0, Math.min(1, t));
+            closestX = RIGHT_FLIPPER_PIVOT.x + t * flipperDx;
+            closestY = RIGHT_FLIPPER_PIVOT.y + t * flipperDy;
+            dist = Math.hypot(ball.x - closestX, ball.y - closestY);
+            
+            if (dist < ball.radius + FLIPPER_WIDTH/2) {
+                let anglePerp = angle - Math.PI/2;
+                let force = 8 + Math.abs(ball.vy) * 0.5;
+                ball.vx += Math.cos(anglePerp) * force;
+                ball.vy += Math.sin(anglePerp) * force;
+                ball.vy = Math.min(ball.vy, -4);
+                addPoints(25);
+            }
+        }
+        
+        // Update ball physics
+        function updateBall() {
+            if (!ball.active) return;
+            
+            ball.vx *= 0.998;
+            ball.vy += GRAVITY;
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+            
+            // Wall collisions
+            if (ball.x - ball.radius <= 5) {
+                ball.x = 5 + ball.radius;
+                ball.vx = -ball.vx * WALL_BOUNCE;
+            }
+            if (ball.x + ball.radius >= W - 5) {
+                ball.x = W - 5 - ball.radius;
+                ball.vx = -ball.vx * WALL_BOUNCE;
+            }
+            if (ball.y - ball.radius <= 15) {
+                ball.y = 15 + ball.radius;
+                ball.vy = -ball.vy * WALL_BOUNCE;
+            }
+            
+            // Top wall score bonus
+            if (ball.y - ball.radius <= 20 && ball.vy < 0) {
+                addPoints(10);
+            }
+            
+            // Bottom drain (outlanes)
+            if (ball.y + ball.radius >= H - 25) {
+                if ((ball.x > leftOutlane.x && ball.x < leftOutlane.x + leftOutlane.w) ||
+                    (ball.x > rightOutlane.x && ball.x < rightOutlane.x + rightOutlane.w)) {
+                    loseBall();
+                } else if (ball.x > 120 && ball.x < W - 120) {
+                    // Between flippers - safe catch area
+                    ball.y = H - 85;
+                    ball.vy = Math.abs(ball.vy) * -0.5;
+                    ball.vx *= 0.8;
+                } else {
+                    loseBall();
+                }
+            }
+            
+            // Bumper collisions
+            for (let i = 0; i < bumpers.length; i++) {
+                let b = bumpers[i];
+                let dist = Math.hypot(ball.x - b.x, ball.y - b.y);
+                if (dist < ball.radius + b.radius) {
+                    let angle = Math.atan2(ball.y - b.y, ball.x - b.x);
+                    let force = 7;
+                    ball.vx += Math.cos(angle) * force;
+                    ball.vy += Math.sin(angle) * force;
+                    addPoints(b.points);
+                    increaseMultiplier();
+                    
+                    // Bumper animation effect
+                    b.active = false;
+                    setTimeout(() => { b.active = true; }, 100);
+                }
+            }
+            
+            // Ramp collisions
+            for (let i = 0; i < ramps.length; i++) {
+                let r = ramps[i];
+                if (ball.x + ball.radius > r.x && ball.x - ball.radius < r.x + r.w &&
+                    ball.y + ball.radius > r.y && ball.y - ball.radius < r.y + r.h) {
+                    if (!r.hit) {
+                        r.hit = true;
+                        addPoints(r.points);
+                        increaseMultiplier();
+                        gameStatusSpan.innerHTML = `🏆 ${r.name} +${r.points}!`;
+                        setTimeout(() => {
+                            if (gameActive) gameStatusSpan.innerHTML = "🎯 PINBALL · FLIP TO PLAY";
+                        }, 800);
+                        // Bounce ball upward
+                        ball.vy = -6;
+                        ball.vx += (Math.random() - 0.5) * 2;
+                    }
+                } else {
+                    // Reset ramp hit when ball leaves
+                    if (r.hit && (ball.y < r.y - 20 || ball.y > r.y + r.h + 20)) {
+                        r.hit = false;
+                    }
+                }
+            }
+            
+            // Rollover lanes
+            for (let i = 0; i < rollovers.length; i++) {
+                let ro = rollovers[i];
+                if (ball.x + ball.radius > ro.x && ball.x - ball.radius < ro.x + ro.w &&
+                    ball.y + ball.radius > ro.y && ball.y - ball.radius < ro.y + ro.h) {
+                    if (!ro.hit) {
+                        ro.hit = true;
+                        addPoints(ro.points);
+                        gameStatusSpan.innerHTML = `⚡ ROLLOVER +${ro.points}!`;
+                        setTimeout(() => {
+                            if (gameActive) gameStatusSpan.innerHTML = "🎯 PINBALL · FLIP TO PLAY";
+                        }, 500);
+                    }
+                } else {
+                    if (ro.hit && ball.y > ro.y + ro.h + 10) ro.hit = false;
+                }
+            }
+            
+            // Keep ball in play area
+            ball.x = Math.min(Math.max(ball.x, ball.radius + 5), W - ball.radius - 5);
+        }
+        
+        // ---------- DRAWING ----------
+        function drawTable() {
+            // Playfield
+            ctx.fillStyle = '#0a0a2a';
+            ctx.fillRect(0, 0, W, H);
+            
+            // Side walls
+            ctx.fillStyle = '#2a2a4a';
+            ctx.fillRect(0, 0, 8, H);
+            ctx.fillRect(W - 8, 0, 8, H);
+            
+            // Top wall
+            ctx.fillRect(0, 0, W, 12);
+            
+            // Bottom area
+            ctx.fillStyle = '#1a1a3a';
+            ctx.fillRect(0, H - 70, W, 70);
+            
+            // Left outlane
+            ctx.fillStyle = '#4a2a2a';
+            ctx.fillRect(leftOutlane.x, leftOutlane.y, leftOutlane.w, leftOutlane.h);
+            ctx.fillStyle = '#ff6666';
+            ctx.fillText("DRAIN", leftOutlane.x + 8, leftOutlane.y + 25);
+            
+            // Right outlane
+            ctx.fillStyle = '#4a2a2a';
+            ctx.fillRect(rightOutlane.x, rightOutlane.y, rightOutlane.w, rightOutlane.h);
+            ctx.fillStyle = '#ff6666';
+            ctx.fillText("DRAIN", rightOutlane.x + 8, rightOutlane.y + 25);
+            
+            // Bumpers
+            for (let b of bumpers) {
+                ctx.fillStyle = b.active ? '#ff44aa' : '#aa2266';
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = "bold 18px monospace";
+                ctx.fillText("⚡", b.x - 8, b.y + 6);
+            }
+            
+            // Ramps
+            for (let r of ramps) {
+                ctx.fillStyle = r.hit ? '#ffaa44' : '#8844aa';
+                ctx.fillRect(r.x, r.y, r.w, r.h);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = "10px monospace";
+                ctx.fillText(r.name.split(' ')[0], r.x + 4, r.y + 10);
+            }
+            
+            // Rollovers
+            for (let ro of rollovers) {
+                ctx.fillStyle = ro.hit ? '#ffff44' : '#44aaff';
+                ctx.fillRect(ro.x, ro.y, ro.w, ro.h);
+            }
+            
+            // Flippers
+            ctx.save();
+            ctx.translate(LEFT_FLIPPER_PIVOT.x, LEFT_FLIPPER_PIVOT.y);
+            ctx.rotate(leftFlipperAngle);
+            ctx.fillStyle = '#ffaa44';
+            ctx.fillRect(0, -FLIPPER_WIDTH/2, FLIPPER_LEN, FLIPPER_WIDTH);
+            ctx.fillStyle = '#cc8833';
+            ctx.fillRect(0, -3, 12, 6);
+            ctx.restore();
+            
+            ctx.save();
+            ctx.translate(RIGHT_FLIPPER_PIVOT.x, RIGHT_FLIPPER_PIVOT.y);
+            ctx.rotate(rightFlipperAngle);
+            ctx.fillStyle = '#ffaa44';
+            ctx.fillRect(0, -FLIPPER_WIDTH/2, FLIPPER_LEN, FLIPPER_WIDTH);
+            ctx.fillStyle = '#cc8833';
+            ctx.fillRect(0, -3, 12, 6);
+            ctx.restore();
+            
+            // Launch lane indicator
+            ctx.fillStyle = '#44ffaa';
+            ctx.fillRect(W/2 - 20, H - 95, 40, 15);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = "10px monospace";
+            ctx.fillText("LAUNCH", W/2 - 18, H - 83);
+            
+            // Score display on table
+            ctx.font = "bold 20px monospace";
+            ctx.fillStyle = "#ffdd88";
+            ctx.fillText(`SCORE: ${score}`, 20, 50);
+            ctx.font = "14px monospace";
+            ctx.fillStyle = "#ff88dd";
+            ctx.fillText(`x${multiplier} MULT`, W - 90, 50);
+        }
+        
+        function drawBall() {
+            if (ball.active) {
+                ctx.shadowBlur = 8;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffaa44';
+                ctx.beginPath();
+                ctx.arc(ball.x - 2, ball.y - 1, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        function drawGameOverlay() {
+            if (!gameActive && ballsLeft <= 0) {
+                ctx.fillStyle = 'rgba(0,0,0,0.85)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.font = "bold 36px monospace";
+                ctx.fillStyle = "#ffaa66";
+                ctx.fillText("GAME OVER", W/2 - 100, H/2 - 30);
+                ctx.font = "20px monospace";
+                ctx.fillStyle = "#dddd99";
+                ctx.fillText(`FINAL SCORE: ${score}`, W/2 - 85, H/2 + 30);
+            }
+        }
+        
+        function draw() {
+            drawTable();
+            drawBall();
+            drawGameOverlay();
+        }
+        
+        // Animation loop
+        function animate() {
+            if (gameActive) {
+                updateFlippers();
+                handleFlipperCollision();
+                updateBall();
+            }
+            draw();
+            requestAnimationFrame(animate);
+        }
+        
+        // Keyboard handlers
+        function handleKeyDown(e) {
+            if (e.key === 'ArrowLeft') {
+                keys.left = true;
+                e.preventDefault();
+            }
+            if (e.key === 'ArrowRight') {
+                keys.right = true;
+                e.preventDefault();
+            }
+            if (e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Space') {
+                e.preventDefault();
+                if (!ballLaunched && ballsLeft > 0 && gameActive) {
+                    launchBall();
+                }
+            }
+            if (e.key === 'r' || e.key === 'R') {
+                e.preventDefault();
+                resetGame();
+            }
+        }
+        
+        function handleKeyUp(e) {
+            if (e.key === 'ArrowLeft') {
+                keys.left = false;
+                e.preventDefault();
+            }
+            if (e.key === 'ArrowRight') {
+                keys.right = false;
+                e.preventDefault();
+            }
+        }
+        
+        function resetGame() {
+            score = 0;
+            multiplier = 1;
+            ballsLeft = 3;
+            ballLaunched = false;
+            gameActive = true;
+            ball.active = false;
+            ball.x = W/2;
+            ball.y = H - 80;
+            ball.vx = 0;
+            ball.vy = 0;
+            
+            for (let r of ramps) r.hit = false;
+            for (let r of rollovers) r.hit = false;
+            
+            updateUI();
+            gameStatusSpan.innerHTML = "🎯 GAME RESET! PRESS ↑ TO LAUNCH";
+        }
+        
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+        resetBtn.addEventListener('click', resetGame);
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+        
+        // Start game
+        resetGame();
+        animate();
+    })();
+</script>
+</body>
+</html>

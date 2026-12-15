@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Data (sensitive)
+*.csv
+backend/uploads/
+
+# Python / venv
+venv/
+/venv/
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Build
+dist/
+build/
+
+# Local backups of the secrets file — never commit these.
+.env.bak*
+*.env.bak*
+
+# Superseded build output kept aside during a redeploy.
+dist.old*/
+!frontend/.env.production

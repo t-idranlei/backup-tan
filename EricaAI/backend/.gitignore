@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Prisma: ang schema at migrations ay DAPAT nasa git (para ma-rebuild ang database).
+# Ang generated client ay nasa node_modules/.prisma (naka-ignore na sa itaas).
+*.db
+.prisma
+
+
+# Uploads (User-uploaded files, confidential)
+uploads/
+
+# Env
+.env
+
+# Logs
+*.log
+
+test-ocr.js
+prisma/

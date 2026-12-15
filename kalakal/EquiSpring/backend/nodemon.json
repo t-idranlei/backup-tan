@@ -1,0 +1,11 @@
+{
+    "watch": ["src", "server.js", "scripts"],
+    "ignore": [
+      "venv/",
+      "node_modules/",
+      "uploads/",
+      "*.log",
+      "*.csv"
+    ],
+    "ext": "js,json"
+  }

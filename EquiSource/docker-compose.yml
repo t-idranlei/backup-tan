@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: equisource-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: equisource
+      MYSQL_USER: equi
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Manila
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    ports:
+      - "3307:3306"
+    volumes:
+      - equisource_db:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpass"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  adminer:
+    image: adminer:latest
+    container_name: equisource-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  equisource_db:

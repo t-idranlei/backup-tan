@@ -1,0 +1,12 @@
+{
+  "iso_date": "20260622",
+  "agent_id": "123456",
+  "contact_number": "09123456789",
+  "account_type": "TESTCALL",
+  "transcript": "Good morning. This is Anna from ABC Finance Collections Department. May I speak with Mr. Cruz? Speaking. Thank you. For security purposes, may I verify your date of birth? June 15, 1995. Thank you. I'm calling regarding your account. Our records show that your payment due on June 1 has not yet been received. Is there any issue we can help with? I had some financial difficulties, but I have already made the payment. Thank you for informing us. Kindly allow me a moment to verify your account. Sure. Thank you for waiting. I can confirm that we have successfully received your payment and your account is now cleared. There are no outstanding balances at this time. That's great. Thank you. You're welcome. Thank you for settling your account promptly We appreciate your cooperation Have a great day Thank you Goodbye Goodbye, and thank you for choosing ABC Finance",
+  "call_outcome": "Payment Arrangement",
+  "remarks": "The customer, Mr. Cruz, was unaware that the payment had not been received by ABC Finance. Upon verification, it was confirmed that the payment had been made, clearing his account with no outstanding balances.",
+  "next_action": "No further action needed at this time.",
+  "status": "Contacted",
+  "processed_at": "2026-06-23T08:53:22.726263"
+}

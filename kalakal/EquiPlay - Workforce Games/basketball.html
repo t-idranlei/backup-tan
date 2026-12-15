@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🏀 ARCADE BASKETBALL | Moving Hoop · Timed Shots</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1a 0%, #050a10 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', 'VT323', 'Fira Code', monospace;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            background: #000000aa;
+            backdrop-filter: blur(8px);
+            border-radius: 56px;
+            padding: 24px 32px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.6);
+            border: 2px solid #ffaa44;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        canvas {
+            display: block;
+            background: radial-gradient(circle at 30% 20%, #2a4a3a, #0a2a1a);
+            border-radius: 28px;
+            box-shadow: 0 15px 30px black;
+            border: 3px solid #ffaa44;
+            cursor: pointer;
+        }
+
+        .info-panel {
+            background: #0f1422cc;
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 20px 28px;
+            min-width: 240px;
+            text-align: center;
+            border: 1px solid #ffaa44;
+        }
+
+        .stat-card {
+            background: #00000066;
+            border-radius: 28px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            color: #ffdd88;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #f5e56b;
+            text-shadow: 0 0 8px #ffaa2e;
+            line-height: 1;
+        }
+
+        .timer-bar {
+            background: #1a1a2e;
+            border-radius: 40px;
+            height: 12px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            width: 100%;
+            height: 100%;
+            background: #ffaa44;
+            transition: width 0.05s linear;
+        }
+
+        button {
+            background: #ffaa44;
+            border: none;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 1.1rem;
+            padding: 10px 20px;
+            border-radius: 60px;
+            margin-top: 12px;
+            cursor: pointer;
+            color: #1f1a0a;
+            transition: 0.05s linear;
+            box-shadow: 0 5px 0 #aa6a1a;
+            width: 100%;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #aa6a1a;
+        }
+
+        .controls {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            background: #00000055;
+            border-radius: 28px;
+            padding: 10px;
+        }
+
+        kbd {
+            background: #2a2a3a;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #ffe0aa;
+        }
+
+        .status {
+            background: #010510cc;
+            border-radius: 2rem;
+            padding: 8px;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #facc15;
+            font-size: 1rem;
+        }
+
+        .ball-stock {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 12px 0;
+            font-size: 1.5rem;
+        }
+
+        @media (max-width: 780px) {
+            .game-wrapper { padding: 16px; }
+            .stat-value { font-size: 2rem; }
+            .ball-stock { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="game-container">
+        <canvas id="gameCanvas" width="900" height="550"></canvas>
+        <div class="info-panel">
+            <div class="stat-card">
+                <div class="stat-label">🏆 SCORE</div>
+                <div class="stat-value" id="scoreValue">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🔥 STREAK</div>
+                <div class="stat-value" id="streakValue">0</div>
+            </div>
+            <div class="timer-bar">
+                <div class="timer-fill" id="timerFill"></div>
+            </div>
+            <div class="ball-stock" id="ballStock">🏀 🏀 🏀 🏀 🏀</div>
+            <button id="resetBtn">🔄 NEW GAME</button>
+            <div class="controls">
+                <div>🎯 <kbd>MOUSE / TOUCH</kbd> click/tap → shoot!</div>
+                <div>🏀 hoop moves left → right</div>
+                <div>⏱️ 30 seconds | 5 balls max on screen</div>
+            </div>
+            <div class="status" id="gameStatus">🏀 ARCADE MODE · READY!</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 900, H = 550;
+        
+        // ---------- ARCADE BASKETBALL MACHINE ----------
+        // Hoop settings (MOVING)
+        let hoop = {
+            x: W - 150,
+            y: 135,
+            radius: 18,
+            dir: 1,
+            speed: 1.8,
+            minX: W - 260,
+            maxX: W - 80
+        };
+        
+        // Backboard (moves with hoop)
+        let backboard = {
+            w: 8,
+            h: 85,
+            get x() { return hoop.x - 12; },
+            get y() { return hoop.y - 32; }
+        };
+        
+        // Ball physics
+        let balls = []; // { x, y, vx, vy, active }
+        let activeBallsCount = 0;
+        const MAX_BALLS = 5;
+        
+        // Game state
+        let score = 0;
+        let streak = 0;
+        let timeLeft = 30.0; // seconds
+        let gameActive = true;
+        let gameTimer = null;
+        let animationId = null;
+        
+        // Constants
+        const GRAVITY = 0.30;
+        const GROUND_Y = H - 55;
+        const BOUNCE_DAMP = 0.65;
+        const SHOOT_POWER =18;
+        const SHOOT_ANGLE_VARY = 0.25;
+        
+        // DOM elements
+        const scoreSpan = document.getElementById('scoreValue');
+        const streakSpan = document.getElementById('streakValue');
+        const timerFillDiv = document.getElementById('timerFill');
+        const ballStockSpan = document.getElementById('ballStock');
+        const gameStatusSpan = document.getElementById('gameStatus');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Shooting cooldown / ball spawn
+        let canShoot = true;
+        let shootCooldown = 0;
+        
+        function updateUI() {
+            scoreSpan.innerText = score;
+            streakSpan.innerText = streak;
+            const percent = (timeLeft / 30) * 100;
+            timerFillDiv.style.width = `${Math.max(0, percent)}%`;
+            
+            // Update ball stock visual
+            let ballsLeft = MAX_BALLS - activeBallsCount;
+            let ballIcons = '';
+            for (let i = 0; i < ballsLeft; i++) ballIcons += '🏀 ';
+            ballStockSpan.innerHTML = ballIcons || '⚡ wait...';
+        }
+        
+        function addScore(points) {
+            if (!gameActive) return;
+            score += points;
+            streak++;
+            updateUI();
+            gameStatusSpan.innerHTML = `🎯 +${points}! Streak: ${streak}`;
+            setTimeout(() => {
+                if (gameActive) gameStatusSpan.innerHTML = "🏀 SHOOT! hoop moves";
+            }, 800);
+        }
+        
+        function resetStreak() {
+            streak = 0;
+            updateUI();
+            gameStatusSpan.innerHTML = "❌ Missed! Streak reset";
+            setTimeout(() => {
+                if (gameActive) gameStatusSpan.innerHTML = "🏀 SHOOT! hoop moves";
+            }, 800);
+        }
+        
+        // Shoot a new ball
+        function shootBall(clickX, clickY) {
+            if (!gameActive) return false;
+            if (activeBallsCount >= MAX_BALLS) {
+                gameStatusSpan.innerHTML = "⚠️ Too many balls! Wait...";
+                return false;
+            }
+            
+            // Calculate shooting direction from click position (relative to a fixed shooter spot)
+            // Shooter is at bottom-left area (x: 100-200, y: H-80)
+            const shooterX = 140;
+            const shooterY = H - 85;
+            
+            let dx = clickX - shooterX;
+            let dy = clickY - shooterY;
+            let dist = Math.hypot(dx, dy);
+            if (dist < 5) return false;
+            
+            let power = Math.min(SHOOT_POWER, dist * 0.35);
+            let angle = Math.atan2(dy, dx);
+            // Add slight random variation to angle
+            angle += (Math.random() - 0.5) * SHOOT_ANGLE_VARY;
+            
+            let vx = Math.cos(angle) * power;
+            let vy = Math.sin(angle) * power;
+            
+            balls.push({
+                x: shooterX,
+                y: shooterY,
+                vx: vx,
+                vy: vy,
+                radius: 10,
+                active: true,
+                scored: false
+            });
+            activeBallsCount++;
+            updateUI();
+            return true;
+        }
+        
+        // Update hoop movement
+        function updateHoop() {
+            if (!gameActive) return;
+            hoop.x += hoop.dir * hoop.speed;
+            if (hoop.x >= hoop.maxX) {
+                hoop.x = hoop.maxX;
+                hoop.dir = -1;
+            }
+            if (hoop.x <= hoop.minX) {
+                hoop.x = hoop.minX;
+                hoop.dir = 1;
+            }
+        }
+        
+        // Update all balls physics
+        function updateBalls() {
+            for (let i = 0; i < balls.length; i++) {
+                const b = balls[i];
+                if (!b.active) continue;
+                
+                b.vx *= 0.995;
+                b.vy += GRAVITY;
+                b.x += b.vx;
+                b.y += b.vy;
+                
+                // Ground collision
+                if (b.y + b.radius >= GROUND_Y) {
+                    b.y = GROUND_Y - b.radius;
+                    b.vy = -b.vy * BOUNCE_DAMP;
+                    b.vx *= 0.96;
+                    
+                    if (Math.abs(b.vy) < 1.0 && Math.abs(b.vx) < 0.5) {
+                        b.active = false;
+                        activeBallsCount--;
+                        updateUI();
+                        continue;
+                    }
+                }
+                
+                // Left/right walls
+                if (b.x - b.radius <= 0) {
+                    b.x = b.radius;
+                    b.vx = -b.vx * 0.7;
+                }
+                if (b.x + b.radius >= W) {
+                    b.x = W - b.radius;
+                    b.vx = -b.vx * 0.7;
+                }
+                
+                // Ceiling
+                if (b.y - b.radius <= 0) {
+                    b.y = b.radius;
+                    b.vy = -b.vy * 0.7;
+                }
+                
+                // Backboard collision
+                // const bb = backboard;
+                // if (b.x + b.radius >= bb.x && b.x - b.radius <= bb.x + bb.w &&
+                //     b.y + b.radius >= bb.y && b.y - b.radius <= bb.y + bb.h) {
+                //     b.x = bb.x - b.radius - 1;
+                //     b.vx = -b.vx * 0.8;
+                // }
+                
+                // Hoop scoring
+                let distToHoop = Math.hypot(b.x - hoop.x, b.y - hoop.y);
+                if (distToHoop <= hoop.radius + b.radius - 2 && b.vy > 0.5 && !b.scored) {
+                    b.scored = true;
+                    let points = 25;
+                    addScore(points);
+                    // Ball disappears after scoring (like arcade machine)
+                    b.active = false;
+                    activeBallsCount--;
+                    updateUI();
+                    continue;
+                }
+                
+                // Miss detection when ball stops moving and didn't score
+                if (!b.active && !b.scored && b.y + b.radius >= GROUND_Y - 3) {
+                    if (streak > 0) resetStreak();
+                    else streak = 0;
+                    updateUI();
+                }
+            }
+            
+            // Remove inactive balls
+            balls = balls.filter(b => b.active);
+        }
+        
+        // Timer countdown
+        function startTimer() {
+            if (gameTimer) clearInterval(gameTimer);
+            gameTimer = setInterval(() => {
+                if (!gameActive) return;
+                if (timeLeft <= 0) {
+                    // Game over
+                    gameActive = false;
+                    clearInterval(gameTimer);
+                    gameStatusSpan.innerHTML = "⏰ GAME OVER! Press NEW GAME";
+                    updateUI();
+                } else {
+                    timeLeft -= 0.1;
+                    updateUI();
+                }
+            }, 100);
+        }
+        
+        // ---------- DRAWING (ARCADE STYLE) ----------
+        function drawCourt() {
+            ctx.fillStyle = '#1a3a2a';
+            ctx.fillRect(0, 0, W, H);
+            
+            // Key / lane
+            ctx.fillStyle = '#2a5a3a';
+            ctx.fillRect(hoop.x - 110, hoop.y - 20, 100, 70);
+            ctx.strokeStyle = '#ffcc88';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(hoop.x - 110, hoop.y - 20, 100, 70);
+            
+            // Three point arc
+            ctx.beginPath();
+            ctx.arc(hoop.x - 50, hoop.y + 20, 100, 0.15, Math.PI - 0.15);
+            ctx.stroke();
+            
+            // Shooter spot (circle)
+            ctx.beginPath();
+            ctx.arc(140, H - 85, 18, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffaa4433';
+            ctx.fill();
+            ctx.strokeStyle = '#ffaa66';
+            ctx.stroke();
+            
+            ctx.fillStyle = '#ffcc88';
+            ctx.font = "bold 14px monospace";
+            ctx.fillText("SHOOT HERE", 100, H - 70);
+            
+            // Ground line
+            ctx.beginPath();
+            ctx.moveTo(20, GROUND_Y);
+            ctx.lineTo(W - 20, GROUND_Y);
+            ctx.stroke();
+        }
+        
+        function drawHoop() {
+            // Backboard
+            ctx.fillStyle = '#aa8855';
+            ctx.fillRect(backboard.x, backboard.y, backboard.w, backboard.h);
+            ctx.fillStyle = '#e0bc80';
+            ctx.fillRect(backboard.x - 2, backboard.y + 12, backboard.w + 2, 10);
+            
+            // Rim
+            ctx.beginPath();
+            ctx.arc(hoop.x, hoop.y, hoop.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ff8844';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(hoop.x, hoop.y, hoop.radius - 3, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ffbb66';
+            ctx.stroke();
+            
+            // Net
+            for (let i = 0; i < 14; i++) {
+                let angle = -Math.PI / 2 + (i / 14) * Math.PI;
+                let xOff = Math.cos(angle) * hoop.radius;
+                let yOff = Math.sin(angle) * hoop.radius;
+                let len = 16 + (Math.sin(Date.now() * 0.008 + i) * 2);
+                ctx.beginPath();
+                ctx.moveTo(hoop.x + xOff, hoop.y + yOff);
+                ctx.lineTo(hoop.x + xOff * 0.7, hoop.y + yOff + len);
+                ctx.strokeStyle = '#ccaa77';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+        
+        function drawBalls() {
+            for (let b of balls) {
+                ctx.shadowBlur = 6;
+                ctx.fillStyle = '#f5a623';
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#c0661a';
+                ctx.beginPath();
+                ctx.arc(b.x - 3, b.y - 2, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(b.x - 6, b.y);
+                ctx.lineTo(b.x + 6, b.y);
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(b.x, b.y - 6);
+                ctx.lineTo(b.x, b.y + 6);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        function drawScoreEffects() {
+            if (streak >= 3) {
+                ctx.font = "bold 22px monospace";
+                ctx.fillStyle = "#ffdd88";
+                ctx.fillText(`🔥 ${streak} STREAK!`, hoop.x - 50, hoop.y - 40);
+            }
+            ctx.font = "16px monospace";
+            ctx.fillStyle = "#aaffcc";
+            ctx.fillText("← CLICK ANYWHERE TO SHOOT →", W/2 - 140, 40);
+        }
+        
+        function drawGameOverlay() {
+            if (!gameActive && timeLeft <= 0) {
+                ctx.fillStyle = 'rgba(0,0,0,0.8)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.font = "bold 42px monospace";
+                ctx.fillStyle = "#ffaa66";
+                ctx.fillText("GAME OVER", W/2 - 120, H/2 - 30);
+                ctx.font = "20px monospace";
+                ctx.fillStyle = "#dddd99";
+                ctx.fillText(`FINAL SCORE: ${score}`, W/2 - 100, H/2 + 30);
+                ctx.fillText("press NEW GAME", W/2 - 85, H/2 + 80);
+            }
+        }
+        
+        // ---------- SHOOTING HANDLER (click anywhere) ----------
+        function handleShoot(e) {
+            if (!gameActive) return;
+            if (timeLeft <= 0) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+                e.preventDefault();
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            let canvasX = (clientX - rect.left) * scaleX;
+            let canvasY = (clientY - rect.top) * scaleY;
+            canvasX = Math.min(Math.max(canvasX, 0), W);
+            canvasY = Math.min(Math.max(canvasY, 0), H);
+            
+            shootBall(canvasX, canvasY);
+        }
+        
+        // ---------- RESET GAME ----------
+        function resetGame() {
+            if (gameTimer) clearInterval(gameTimer);
+            balls = [];
+            activeBallsCount = 0;
+            score = 0;
+            streak = 0;
+            timeLeft = 30.0;
+            gameActive = true;
+            hoop.x = (hoop.minX + hoop.maxX) / 2;
+            hoop.dir = 1;
+            updateUI();
+            gameStatusSpan.innerHTML = "🏀 ARCADE MODE · GO!";
+            startTimer();
+        }
+        
+        // ---------- ANIMATION LOOP ----------
+        function updateFrame() {
+            if (gameActive) {
+                updateHoop();
+                updateBalls();
+            }
+            drawCourt();
+            drawHoop();
+            drawBalls();
+            drawScoreEffects();
+            drawGameOverlay();
+            requestAnimationFrame(updateFrame);
+        }
+        
+        // Event listeners
+        canvas.addEventListener('click', handleShoot);
+        canvas.addEventListener('touchstart', handleShoot);
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+        resetBtn.addEventListener('click', resetGame);
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') {
+                e.preventDefault();
+                resetGame();
+            }
+            // Spacebar also shoots
+            if (e.key === ' ' || e.key === 'Space') {
+                e.preventDefault();
+                if (gameActive && timeLeft > 0) {
+                    // shoot toward center of hoop
+                    shootBall(hoop.x, hoop.y - 20);
+                }
+            }
+        });
+        
+        // Initialize
+        resetGame();
+        updateFrame();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "iso_date": "20260622",
+  "agent_id": "123456",
+  "contact_number": "09123456789",
+  "account_type": "ABCCollections",
+  "transcript": "Good day. Thank you for contacting ABC Collections. My name is, Agent Name, Agent ID 123456. May I have your full name, please? This is Wandela Cruz from XYZ Trading. Thank you. For account verification and record updating, may I have your complete address? 123 Mabini Street, Barangay San Isidro, Makati City, Metro Manila, 1200. Thank you May I confirm your province and state? Metro Manila Noted May I have your contact number and alternate contact number? My mobile number is 0912-345-6789 I don't have an alternate number Thank you May I have your email address? wandelacruz at example.com Thank you For documentation purposes, may I know your gender? Male Thank you Do you have any comments or concerns regarding your account? None at the moment Noted I have successfully updated your information Thank you for your time Have a great day Thank you Goodbye",
+  "call_outcome": "Completed",
+  "remarks": "The call was completed as the customer, Wandela Cruz from XYZ Trading, provided all required information for verification and record updating. No concerns or comments were raised regarding the account.",
+  "next_action": "None required at this time; documentation complete.",
+  "status": "Contacted",
+  "processed_at": "2026-06-23T08:33:23.117239"
+}

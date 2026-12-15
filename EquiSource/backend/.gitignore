@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+
+# env
+.env
+.env.local
+.env.*.local
+
+# uploads (keep folder, ignore files)
+uploads/**/*
+!uploads/**/.gitkeep
+!uploads/job_descriptions/.gitkeep
+
+# logs
+*.log
+npm-debug.log*
+logs/
+
+# build / dist
+dist/
+build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# eslint / prettier cache
+.eslintcache
+.prettiercache

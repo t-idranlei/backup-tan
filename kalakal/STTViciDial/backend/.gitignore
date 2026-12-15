@@ -1,0 +1,10 @@
+.venv/
+.env
+__pycache__/
+result/
+recordings/
+backend/api-requirements.txt
+backend/recordings/test.txt
+data/
+frontend/
+test-sounds/

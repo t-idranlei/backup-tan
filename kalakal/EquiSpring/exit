@@ -1,0 +1,33 @@
+ backend/.gitignore                            |   0
+ backend/nodemon.json                          |   0
+ backend/package.json                          |   0
+ backend/scripts/seedAdmins.js                 |  47 [32m+++++[m[31m----[m
+ backend/seed-from-csv.js                      |   0
+ backend/server.js                             |  21 [32m+++[m[31m-[m
+ backend/src/controllers/employeeController.js | 110 [32m++++++++++++++++++++[m
+ backend/src/models/Employee.js                |  17 [32m++[m[31m-[m
+ backend/src/routes/employeeRoutes.js          |  13 [32m++[m[31m-[m
+ backend/src/utils/eidGenerator.js             |   2 [32m+[m[31m-[m
+ folder_structure.txt                          |   0
+ frontend/.env.development                     |   4 [32m+[m
+ frontend/.gitignore                           |   0
+ frontend/README.md                            |   0
+ frontend/eslint.config.js                     |   0
+ frontend/index.html                           |   0
+ frontend/package.json                         |   0
+ frontend/postcss.config.js                    |   0
+ frontend/public/BossHope_Signature.png        | Bin [31m4893[m -> [32m4893[m bytes
+ frontend/public/equiserve-icon.jpg            | Bin [31m5699[m -> [32m5699[m bytes
+ frontend/public/equiserve_blue_logo.png       | Bin [31m32714[m -> [32m32714[m bytes
+ frontend/public/favicon.svg                   |   0
+ frontend/public/icons.svg                     |   0
+ frontend/src/assets/hero.png                  | Bin [31m13057[m -> [32m13057[m bytes
+ frontend/src/assets/react.svg                 |   0
+ frontend/src/assets/vite.svg                  |   0
+ frontend/src/pages/Login.tsx                  |   2 [32m+[m[31m-[m
+ frontend/tailwind.config.js                   |   0
+ frontend/tsconfig.json                        |   0
+ frontend/tsconfig.node.json                   |   0
+ package-lock.json                             |   0
+ package.json                                  |   0
+ 32 files changed, 182 insertions(+), 34 deletions(-)

@@ -1,0 +1,44 @@
+Supervisor, 9:11 AM
+Tan, part of ericaai... there will be a group of steps somewhere down the process/ data pipeline where the ICD code, the CPT code, needs to be matched to the procedure. The medical procedure given in the hospital invoices/SOA are in text - matching used to be done by humans - now I think ohi did something about it (I think, but i dont know).
+
+You, 9:11 AM
+okay po sir, noted po
+
+Supervisor, 9:12 AM
+Why do we need to do that? Price lists are governed by CPT codes. We have to stick to cpt coding so to keep integrity of the data.
+
+You, 9:12 AM
+good morning po
+
+Quoted
+
+
+Sent by Supervisor
+Why do we need to do that? Price lists are governed by CPT codes. We have to stick to cpt coding so to keep integrity of the data.
+End Quote press L to link back to original quote
+okay po sir, also noted po
+
+Supervisor, 9:12 AM
+So for us to match the actual price of the claim, we have to match it to a database where prices are related to icd codes and cpt codes.
+
+This is also for us to know whether the pricing bands are within or exactly the cpt price
+
+Bands of the hospital I mean. Easier to approve or disapprove that way, machine can do it.
+
+Research on that please. Thanks.
+
+You, 9:14 AM
+okay po sir, will research on that po
+
+Supervisor, 9:21 AM
+Hipaa... you familiar with this? Please summarize your findings against hipaa. It would be good if our app can potentially be hipaa compliant.
+
+Cpt and icd integrity/ handling should be in response to hipaa requirements.
+
+You, 9:22 AM
+okay po sir, will look into it po
+
+Supervisor, 9:23 AM
+Hipaa is not a huge priority. It can be later, desirable but not required. It is just a good guide for when you are prompting.
+
+Build properly the first time, and you are assured in downstream processes.

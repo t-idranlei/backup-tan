@@ -1,0 +1,58 @@
+equispring-backend/          ← YOUR BLANK FOLDER
+├── src/
+│   ├── config/
+│   │   ├── database.js
+│   │   └── socket.js
+│   ├── models/
+│   │   ├── index.js
+│   │   ├── Employee.js
+│   │   ├── Department.js
+│   │   ├── Position.js
+│   │   ├── Admin.js
+│   │   ├── PrintLog.js
+│   │   ├── NotificationLog.js
+│   │   ├── AuditLog.js
+│   │   └── Setting.js
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── employeeController.js
+│   │   ├── printController.js
+│   │   ├── dashboardController.js
+│   │   ├── reportController.js
+│   │   ├── notificationController.js
+│   │   ├── uploadController.js
+│   │   └── settingsController.js
+│   ├── services/
+│   │   ├── employeeService.js
+│   │   ├── printService.js
+│   │   ├── qrService.js
+│   │   ├── imageService.js
+│   │   ├── notificationService.js
+│   │   ├── reportService.js
+│   │   └── auditService.js
+│   ├── middleware/
+│   │   ├── auth.js
+│   │   ├── roleCheck.js
+│   │   ├── validation.js
+│   │   ├── errorHandler.js
+│   │   └── rateLimiter.js
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── employeeRoutes.js
+│   │   ├── printRoutes.js
+│   │   ├── dashboardRoutes.js
+│   │   ├── reportRoutes.js
+│   │   ├── notificationRoutes.js
+│   │   ├── uploadRoutes.js
+│   │   └── settingsRoutes.js
+│   ├── utils/
+│   │   ├── eidGenerator.js
+│   │   ├── qrGenerator.js
+│   │   ├── helpers.js
+│   │   └── validators.js
+│   └── app.js
+├── .env
+├── .gitignore
+├── package.json
+├── server.js
+└── test-db.js

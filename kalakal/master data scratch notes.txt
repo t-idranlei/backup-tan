@@ -1,0 +1,36 @@
+Current State: varied
+
+meron humihingi ng RFP
+along with that -- branching
+request for small applications(connected to nothing)
+
+problematic due to governance sa ecosystem (handling big applications(CORE systems) and small applications(connected to nothing))
+
+APPCENTRAL - pocketed
+
+Power BI can be used. but clients sends trash data.
+
+main problem, all applications still seperated, even with centralized container(APPCENTRAL)
+
+Main objective: to create a master data strategy(everything connected to everything else)
+
+EVERYTHING NEED TO BE CONNECTED (DATA and also APPLICATIONS)
+
+Clients - hiwa=hiwalay ang data nila.
+
+Discipline.
+
+From scratch -- before apps.
+
+Divide to HR and Finance (HR muna) since they're the biggest campaigns 
+
+Possible outcome: ERP system
+
+Endorsement (NHO, NHT, Credentials) should be automated.
+
+Trigger (EID) Payroll
+
+endpoints will be fixing processes, not making applications
+
+Intricacy not familiar.
+

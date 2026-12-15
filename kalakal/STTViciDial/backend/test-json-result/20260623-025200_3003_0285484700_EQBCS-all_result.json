@@ -1,0 +1,13 @@
+{
+  "iso_date": "20260623",
+  "agent_id": "3003",
+  "contact_number": "0285484700",
+  "account_type": "EQBCS",
+  "transcript": "Good morning, Ms. Alexa.  Let's go.",
+  "call_outcome": "One-Sided Call",
+  "remarks": "The agent initiated the call, but there was no response or engagement from Ms. Alexa. NO_RESPONSE_DETECTED.",
+  "full_line": "20260623-The agent initiated the call, but there was no response or engagement from Ms. Alexa. NO_RESPONSE_DETECTED.-None",
+  "next_action": "",
+  "status": "Uncontacted",
+  "processed_at": "2026-06-30T10:28:40.159476"
+}

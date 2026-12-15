@@ -1,0 +1,22 @@
+# EquiSpring Node/Express API — 127.0.0.1:7000, reached via Apache /EquiSpring/api.
+# Replaces the hand-started SSH session that died on logout.
+# Installed by deploy/install.sh.  Logs: journalctl -u equispring-backend -f
+[Unit]
+Description=EquiSpring backend API
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/html/EquiSpring/backend
+ExecStart=/usr/bin/env node server.js
+Restart=always
+RestartSec=5
+User=www-data
+Group=www-data
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=equispring-backend
+
+[Install]
+WantedBy=multi-user.target

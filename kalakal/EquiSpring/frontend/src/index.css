@@ -1,0 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: #1A56DB;
+    --color-primary-dark: #1E3A8A;
+    --color-primary-light: #3B82F6;
+    --color-primary-pale: #DBEAFE;
+    --color-text: #1E293B;
+    --color-text-secondary: #64748B;
+    --color-text-muted: #94A3B8;
+    --color-error: #EF4444;
+    --color-error-bg: #FEF2F2;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f8fafc;
+    color: var(--color-text);
+  }
+}
+
+@layer components {
+  .input-focus-glow {
+    @apply outline-none ring-2 ring-primary/20 border-primary;
+  }
+  
+  .card-shadow {
+    @apply shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05),0_10px_15px_-3px_rgba(0,0,0,0.08)];
+  }
+}

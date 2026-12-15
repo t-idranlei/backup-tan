@@ -1,0 +1,85 @@
+services:
+  db:
+    image: mysql:8
+    container_name: equitrack-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in the env file}
+      MYSQL_DATABASE: ${DB_NAME:?set DB_NAME in the env file}
+      MYSQL_USER: ${DB_USER:?set DB_USER in the env file}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in the env file}
+    ports:
+      # Bound to 127.0.0.1 so MySQL is reachable only from the machine itself,
+      # never from the network. Use DB_PUBLISH to change it.
+      - "${DB_PUBLISH:-127.0.0.1:3309}:3306"
+    volumes:
+      - equitrack_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: equitrack-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DIALECT: mysql
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in the env file}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      AUTH_DEV_BYPASS: ${AUTH_DEV_BYPASS:-false}
+      # Frontend address(es) allowed to call the API, comma-separated.
+      # localhost:5227 is always allowed by the backend itself.
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      AI_MODEL: ${AI_MODEL:-llama3.2}
+      PORT: 7550
+    # Docker Desktop (Windows/Mac) resolves host.docker.internal by itself; a Linux
+    # host such as the sandbox needs this line for the backend to reach Ollama.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${API_PUBLISH:-7550}:7550"
+    volumes:
+      - ./backend:/app
+      # Keep the image's node_modules inside the container. Loading them through the
+      # Windows bind mount made startup take ~35s. After changing package.json, rebuild:
+      #   docker compose --env-file .env.docker up -d --build -V backend
+      - /app/node_modules
+      - ./backend/uploads:/app/uploads
+    # File-change events don't cross the Windows bind mount; poll src/ once a second
+    # (the 100ms default burns CPU on this mount).
+    command: npm run dev -- --legacy-watch --polling-interval 1000 --watch src
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: equitrack-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      # The address the user's BROWSER uses to reach the API, not the container's.
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:7550}
+    ports:
+      - "${WEB_PUBLISH:-5227}:5227"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host 0.0.0.0 --port 5227
+
+volumes:
+  equitrack_db_data:

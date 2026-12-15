@@ -1,0 +1,10 @@
+new plan:
+
+ERP: 
+
+-> Core (Control Panel for Sys Admin and company users)
+-> HRIS(MRF and Recruitment, two different things -- Recruitment get data from MRF)
+-> Finance
+-> Admin
+
+-> DMS (Document Management) Low prio/separate DB from Master DB

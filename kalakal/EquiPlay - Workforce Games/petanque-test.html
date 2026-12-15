@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🪨 PÉTANQUE | French Boules · Drag & Throw</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #87CEEB 0%, #4A90A4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', 'VT323', monospace;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            background: #2a1a0acc;
+            backdrop-filter: blur(8px);
+            border-radius: 56px;
+            padding: 24px 32px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5);
+            border: 2px solid #c0a050;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        canvas {
+            display: block;
+            background: #8B7355;
+            border-radius: 28px;
+            box-shadow: 0 15px 30px black;
+            border: 4px solid #c0a050;
+            cursor: crosshair;
+        }
+
+        .info-panel {
+            background: #0f1422cc;
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 20px 28px;
+            min-width: 260px;
+            text-align: center;
+            border: 1px solid #c0a050;
+        }
+
+        .stat-card {
+            background: #00000066;
+            border-radius: 28px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            color: #ffdd88;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #f5e56b;
+            text-shadow: 0 0 8px #ffaa2e;
+        }
+
+        .turn-indicator {
+            background: #1a2a1a;
+            border-radius: 40px;
+            padding: 10px;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .power-bar-container {
+            background: #1a1a2a;
+            border-radius: 30px;
+            height: 20px;
+            margin: 15px 0;
+            overflow: hidden;
+            border: 1px solid #ffaa44;
+        }
+
+        .power-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #44ff44, #ffaa44, #ff4444);
+            transition: width 0.02s linear;
+        }
+
+        button {
+            background: #c0a050;
+            border: none;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 1rem;
+            padding: 10px 20px;
+            border-radius: 60px;
+            margin-top: 12px;
+            cursor: pointer;
+            color: #1f1a0a;
+            transition: 0.05s linear;
+            box-shadow: 0 4px 0 #8a6a2a;
+            width: 100%;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #8a6a2a;
+        }
+
+        .controls {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            background: #00000055;
+            border-radius: 28px;
+            padding: 10px;
+        }
+
+        kbd {
+            background: #2a2a3a;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #ffe0aa;
+        }
+
+        .status {
+            background: #010510cc;
+            border-radius: 2rem;
+            padding: 8px;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #ffdd88;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 900px) {
+            .game-wrapper { padding: 16px; }
+            .info-panel { min-width: 220px; }
+            .stat-value { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="game-container">
+        <canvas id="gameCanvas" width="950" height="550"></canvas>
+        <div class="info-panel">
+            <div class="stat-card">
+                <div class="stat-label">🏆 PLAYER 1</div>
+                <div class="stat-value" id="p1Score">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🏆 PLAYER 2</div>
+                <div class="stat-value" id="p2Score">0</div>
+            </div>
+            <div class="turn-indicator" id="turnDisplay">🟤 PLAYER 1 TURN</div>
+            
+            <div class="power-bar-container">
+                <div class="power-bar-fill" id="powerBarFill"></div>
+            </div>
+            <div id="powerValue" style="color:#ffaa44; font-size:0.9rem;">Power: 0%</div>
+            
+            <button id="resetBtn">🔄 NEW GAME</button>
+            <div class="controls">
+                <div>🎯 <kbd>MOUSE</kbd> drag from boule → release to throw</div>
+                <div>💪 Longer drag = more power & higher arc</div>
+                <div>🪨 Closest boule to cochonnet (small ball) scores 1 point!</div>
+                <div>🏅 First to 13 points wins the set!</div>
+            </div>
+            <div class="status" id="gameStatus">⚡ Drag the boule to aim & throw</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 950, H = 550;
+        
+        // Terrain boundaries
+        const GROUND_Y = H - 70;
+        const LEFT_BOUND = 40;
+        const RIGHT_BOUND = W - 40;
+        
+        // Physics constants
+        const GRAVITY = 0.35;
+        const BOUNCE_DAMP = 0.55;
+        const ROLL_FRICTION = 0.985;
+        const MAX_POWER = 18;
+        
+        // Game objects
+        let boules = [];      // { x, y, vx, vy, player, isThrown, number }
+        let cochonnet = { x: W/2 + 80, y: GROUND_Y - 25, radius: 6 };
+        let currentPlayer = 1;
+        let p1Score = 0;
+        let p2Score = 0;
+        let gameActive = true;
+        let roundActive = true;
+        let throwing = false;
+        let aiming = false;
+        let aimStart = null;
+        let aimCurrent = null;
+        
+        // Boule tracking per round
+        let boulesThrown = 0;
+        const BOULES_PER_PLAYER = 3;
+        let p1BoulesRemaining = BOULES_PER_PLAYER;
+        let p2BoulesRemaining = BOULES_PER_PLAYER;
+        
+        // DOM elements
+        const p1ScoreSpan = document.getElementById('p1Score');
+        const p2ScoreSpan = document.getElementById('p2Score');
+        const turnDisplaySpan = document.getElementById('turnDisplay');
+        const gameStatusSpan = document.getElementById('gameStatus');
+        const resetBtn = document.getElementById('resetBtn');
+        const powerBarFill = document.getElementById('powerBarFill');
+        const powerValueSpan = document.getElementById('powerValue');
+        
+        function updateUI() {
+            p1ScoreSpan.innerText = p1Score;
+            p2ScoreSpan.innerText = p2Score;
+            turnDisplaySpan.innerHTML = currentPlayer === 1 ? "🟤 PLAYER 1 TURN" : "⚪ PLAYER 2 TURN";
+        }
+        
+        function updatePowerBar(percent) {
+            const p = Math.min(100, Math.max(0, percent));
+            powerBarFill.style.width = `${p}%`;
+            powerValueSpan.innerHTML = `Power: ${Math.floor(p)}%`;
+        }
+        
+        // Reset round (keep scores, reset boules positions)
+        function resetRound() {
+            boules = [];
+            p1BoulesRemaining = BOULES_PER_PLAYER;
+            p2BoulesRemaining = BOULES_PER_PLAYER;
+            boulesThrown = 0;
+            roundActive = true;
+            currentPlayer = 1;
+            
+            // Randomize cochonnet position for each round (within bounds)
+            cochonnet.x = Math.min(RIGHT_BOUND - 60, Math.max(LEFT_BOUND + 60, W/2 + (Math.random() - 0.5) * 150));
+            cochonnet.y = GROUND_Y - 20 - Math.random() * 15;
+            
+            updateUI();
+            gameStatusSpan.innerHTML = `🎯 New round! Player 1 throws first`;
+            draw();
+        }
+        
+        // Score the round and add points
+        function scoreRound() {
+            if (!roundActive) return;
+            
+            // Find closest boule to cochonnet for each player
+            let p1Distances = [];
+            let p2Distances = [];
+            
+            for (let b of boules) {
+                const dist = Math.hypot(b.x - cochonnet.x, b.y - cochonnet.y);
+                if (b.player === 1) p1Distances.push(dist);
+                else p2Distances.push(dist);
+            }
+            
+            if (p1Distances.length === 0 && p2Distances.length === 0) return;
+            
+            p1Distances.sort((a,b) => a - b);
+            p2Distances.sort((a,b) => a - b);
+            
+            const bestP1 = p1Distances[0] || Infinity;
+            const bestP2 = p2Distances[0] || Infinity;
+            
+            let points = 0;
+            let winner = null;
+            
+            if (bestP1 < bestP2) {
+                winner = 1;
+                // Count how many P1 boules are closer than the closest P2 boule
+                for (let d of p1Distances) {
+                    if (d < bestP2) points++;
+                    else break;
+                }
+                p1Score += points;
+                gameStatusSpan.innerHTML = `🏆 Player 1 wins the round! +${points} point${points !== 1 ? 's' : ''}`;
+            } else if (bestP2 < bestP1) {
+                winner = 2;
+                for (let d of p2Distances) {
+                    if (d < bestP1) points++;
+                    else break;
+                }
+                p2Score += points;
+                gameStatusSpan.innerHTML = `🏆 Player 2 wins the round! +${points} point${points !== 1 ? 's' : ''}`;
+            } else {
+                gameStatusSpan.innerHTML = `🤝 Tie round! No points awarded.`;
+            }
+            
+            updateUI();
+            
+            // Check for game winner
+            if (p1Score >= 13) {
+                gameActive = false;
+                gameStatusSpan.innerHTML = `🏆🏆🏆 PLAYER 1 WINS THE GAME! 🏆🏆🏆`;
+                turnDisplaySpan.innerHTML = "🏆 GAME OVER";
+            } else if (p2Score >= 13) {
+                gameActive = false;
+                gameStatusSpan.innerHTML = `🏆🏆🏆 PLAYER 2 WINS THE GAME! 🏆🏆🏆`;
+                turnDisplaySpan.innerHTML = "🏆 GAME OVER";
+            } else {
+                // Start next round after delay
+                setTimeout(() => {
+                    if (gameActive) {
+                        resetRound();
+                        draw();
+                    }
+                }, 2500);
+            }
+            roundActive = false;
+        }
+        
+        // Throw a new boule
+        function throwBoule(dragDx, dragDy, powerPercent) {
+            if (!gameActive || !roundActive) return false;
+            
+            // Check remaining boules
+            if (currentPlayer === 1 && p1BoulesRemaining <= 0) return false;
+            if (currentPlayer === 2 && p2BoulesRemaining <= 0) return false;
+            
+            const angle = Math.atan2(dragDy, dragDx);
+            const force = Math.min(MAX_POWER, (powerPercent / 100) * MAX_POWER);
+            
+            // More power = higher arc (adds vertical component)
+            const verticalBoost = force * 0.6;
+            const horizontalForce = force * 0.9;
+            
+            const startX = currentPlayer === 1 ? LEFT_BOUND + 30 : RIGHT_BOUND - 30;
+            const startY = GROUND_Y - 15;
+            
+            boules.push({
+                x: startX,
+                y: startY,
+                vx: Math.cos(angle) * horizontalForce * (currentPlayer === 1 ? 1 : -1),
+                vy: -verticalBoost - 3,
+                radius: 9,
+                player: currentPlayer,
+                isThrown: true,
+                number: currentPlayer === 1 ? (BOULES_PER_PLAYER - p1BoulesRemaining + 1) : (BOULES_PER_PLAYER - p2BoulesRemaining + 1)
+            });
+            
+            // Update remaining boules
+            if (currentPlayer === 1) p1BoulesRemaining--;
+            else p2BoulesRemaining--;
+            
+            boulesThrown++;
+            
+            // Switch player after each throw
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            updateUI();
+            
+            // Check if round is over
+            if (p1BoulesRemaining === 0 && p2BoulesRemaining === 0) {
+                // All boules thrown, score the round
+                scoreRound();
+            }
+            
+            return true;
+        }
+        
+        // Update physics for all boules
+        function updatePhysics() {
+            let anyMoving = false;
+            
+            for (let b of boules) {
+                if (!b.isThrown) continue;
+                
+                b.vx *= ROLL_FRICTION;
+                b.vy += GRAVITY;
+                b.x += b.vx;
+                b.y += b.vy;
+                
+                // Ground collision
+                if (b.y + b.radius >= GROUND_Y) {
+                    b.y = GROUND_Y - b.radius;
+                    b.vy = -b.vy * BOUNCE_DAMP;
+                    b.vx *= 0.98;
+                    
+                    // Stop if very slow
+                    if (Math.abs(b.vy) < 0.5 && Math.abs(b.vx) < 0.3) {
+                        b.vy = 0;
+                        b.vx = 0;
+                    } else {
+                        anyMoving = true;
+                    }
+                } else {
+                    anyMoving = true;
+                }
+                
+                // Left/right boundaries
+                if (b.x - b.radius < LEFT_BOUND) {
+                    b.x = LEFT_BOUND + b.radius;
+                    b.vx = -b.vx * 0.5;
+                }
+                if (b.x + b.radius > RIGHT_BOUND) {
+                    b.x = RIGHT_BOUND - b.radius;
+                    b.vx = -b.vx * 0.5;
+                }
+                
+                // Collision with cochonnet
+                const distToCochon = Math.hypot(b.x - cochonnet.x, b.y - cochonnet.y);
+                if (distToCochon < b.radius + cochonnet.radius + 2) {
+                    // Bump cochonnet
+                    const angle = Math.atan2(b.y - cochonnet.y, b.x - cochonnet.x);
+                    const force = Math.hypot(b.vx, b.vy) * 0.7;
+                    cochonnet.x += Math.cos(angle) * force * 0.8;
+                    cochonnet.y += Math.sin(angle) * force * 0.8;
+                    cochonnet.x = Math.min(RIGHT_BOUND - 20, Math.max(LEFT_BOUND + 20, cochonnet.x));
+                    cochonnet.y = Math.min(GROUND_Y - 10, Math.max(50, cochonnet.y));
+                }
+                
+                // Boule-to-boule collisions
+                for (let other of boules) {
+                    if (b === other || !other.isThrown) continue;
+                    const dist = Math.hypot(b.x - other.x, b.y - other.y);
+                    const minDist = b.radius + other.radius;
+                    if (dist < minDist) {
+                        const angle = Math.atan2(other.y - b.y, other.x - b.x);
+                        const overlap = minDist - dist;
+                        const moveX = Math.cos(angle) * overlap / 2;
+                        const moveY = Math.sin(angle) * overlap / 2;
+                        b.x -= moveX;
+                        b.y -= moveY;
+                        other.x += moveX;
+                        other.y += moveY;
+                        
+                        const nx = (other.x - b.x) / dist;
+                        const ny = (other.y - b.y) / dist;
+                        const vrelx = other.vx - b.vx;
+                        const vrely = other.vy - b.vy;
+                        const dot = vrelx * nx + vrely * ny;
+                        if (dot < 0) {
+                            const impulse = (0.9 * dot) / 2;
+                            b.vx += impulse * nx;
+                            b.vy += impulse * ny;
+                            other.vx -= impulse * nx;
+                            other.vy -= impulse * ny;
+                        }
+                    }
+                }
+            }
+            
+            return anyMoving;
+        }
+        
+        // ========== DRAWING ==========
+        function drawTerrain() {
+            // Sky
+            const gradSky = ctx.createLinearGradient(0, 0, 0, H/2);
+            gradSky.addColorStop(0, '#87CEEB');
+            gradSky.addColorStop(1, '#B0E0E6');
+            ctx.fillStyle = gradSky;
+            ctx.fillRect(0, 0, W, H);
+            
+            // Ground
+            ctx.fillStyle = '#8B7355';
+            ctx.fillRect(0, GROUND_Y - 20, W, H - GROUND_Y + 20);
+            
+            // Grass detail
+            ctx.fillStyle = '#6B8E23';
+            for (let i = 0; i < 50; i++) {
+                ctx.fillRect(i * 30, GROUND_Y - 8, 4, 12);
+            }
+            
+            // Dirt/gravel texture
+            ctx.fillStyle = '#A0522D';
+            ctx.fillRect(0, GROUND_Y - 15, W, 15);
+            ctx.fillStyle = '#CD853F';
+            for (let i = 0; i < 200; i++) {
+                ctx.fillRect(LEFT_BOUND + (i * 17) % (RIGHT_BOUND - LEFT_BOUND), GROUND_Y - 12 + (i % 7), 3, 3);
+            }
+            
+            // Boundary lines
+            ctx.strokeStyle = '#FFE4B5';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(LEFT_BOUND, GROUND_Y);
+            ctx.lineTo(LEFT_BOUND, H);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(RIGHT_BOUND, GROUND_Y);
+            ctx.lineTo(RIGHT_BOUND, H);
+            ctx.stroke();
+            
+            // Throw circles
+            ctx.fillStyle = '#FFE4B5aa';
+            ctx.beginPath();
+            ctx.arc(LEFT_BOUND + 30, GROUND_Y - 15, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(RIGHT_BOUND - 30, GROUND_Y - 15, 20, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        function drawCochonnet() {
+            ctx.fillStyle = '#DAA520';
+            ctx.beginPath();
+            ctx.arc(cochonnet.x, cochonnet.y, cochonnet.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#B8860B';
+            ctx.beginPath();
+            ctx.arc(cochonnet.x - 1, cochonnet.y - 1, 2, 0, Math.PI * 2);
+            ctx.fill();
+            // Highlight
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(cochonnet.x - 1, cochonnet.y - 1, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        function drawBoules() {
+            for (let b of boules) {
+                const isPlayer1 = b.player === 1;
+                const baseColor = isPlayer1 ? '#8B4513' : '#C0C0C0';
+                const lightColor = isPlayer1 ? '#CD853F' : '#E8E8E8';
+                const darkColor = isPlayer1 ? '#5C3317' : '#A0A0A0';
+                
+                // Boule body
+                const grad = ctx.createRadialGradient(b.x - 3, b.y - 3, 3, b.x, b.y, b.radius);
+                grad.addColorStop(0, lightColor);
+                grad.addColorStop(1, darkColor);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Engraving lines (typical pétanque boule pattern)
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius - 2, 0, Math.PI * 2);
+                ctx.strokeStyle = darkColor;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = `bold ${b.radius + 2}px monospace`;
+                ctx.fillText(b.number.toString(), b.x - 4, b.y + 5);
+            }
+        }
+        
+        function drawAimLine() {
+            if (aiming && aimStart && aimCurrent && !throwing && roundActive && gameActive) {
+                const dx = aimStart.x - aimCurrent.x;
+                const dy = aimStart.y - aimCurrent.y;
+                const dragDistance = Math.min(200, Math.hypot(dx, dy));
+                const powerPercent = (dragDistance / 200) * 100;
+                
+                // Draw trajectory prediction
+                const angle = Math.atan2(dy, dx);
+                const force = (powerPercent / 100) * MAX_POWER;
+                const startX = currentPlayer === 1 ? LEFT_BOUND + 30 : RIGHT_BOUND - 30;
+                const startY = GROUND_Y - 15;
+                
+                let px = startX;
+                let py = startY;
+                let vx = Math.cos(angle) * force * 0.9 * (currentPlayer === 1 ? 1 : -1);
+                let vy = -force * 0.6 - 3;
+                
+                ctx.beginPath();
+                for (let t = 0; t < 40; t++) {
+                    px += vx * 0.4;
+                    py += vy * 0.4;
+                    vy += GRAVITY * 0.4;
+                    if (py >= GROUND_Y - 5) break;
+                    if (px < LEFT_BOUND || px > RIGHT_BOUND) break;
+                    ctx.fillStyle = `rgba(255, 200, 100, ${0.6 - t * 0.015})`;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Draw drag line
+                ctx.beginPath();
+                ctx.moveTo(aimStart.x, aimStart.y);
+                ctx.lineTo(aimCurrent.x, aimCurrent.y);
+                ctx.strokeStyle = '#FFD700';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([8, 6]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                updatePowerBar(powerPercent);
+            }
+        }
+        
+        function drawRemainingBoules() {
+            ctx.font = "bold 16px monospace";
+            ctx.fillStyle = "#FFE4B5";
+            ctx.fillText(`P1 Boules: ${p1BoulesRemaining}`, LEFT_BOUND + 10, GROUND_Y - 25);
+            ctx.fillText(`P2 Boules: ${p2BoulesRemaining}`, RIGHT_BOUND - 110, GROUND_Y - 25);
+        }
+        
+        function draw() {
+            drawTerrain();
+            drawCochonnet();
+            drawBoules();
+            drawAimLine();
+            drawRemainingBoules();
+            
+            // Turn indicator on canvas
+            if (roundActive && gameActive && !aiming) {
+                ctx.font = "bold 20px monospace";
+                ctx.fillStyle = "#FFE4B5";
+                ctx.fillText(currentPlayer === 1 ? "🔴 PLAYER 1 TURN" : "⚪ PLAYER 2 TURN", W/2 - 80, 45);
+            }
+            
+            if (!gameActive) {
+                ctx.fillStyle = 'rgba(0,0,0,0.75)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.font = "bold 36px monospace";
+                ctx.fillStyle = "#FFD700";
+                ctx.fillText(p1Score >= 13 ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!", W/2 - 110, H/2);
+                ctx.font = "18px monospace";
+                ctx.fillStyle = "#FFE4B5";
+                ctx.fillText(`Final Score: ${p1Score} - ${p2Score}`, W/2 - 80, H/2 + 50);
+            }
+        }
+        
+        // Animation loop
+        let animationId = null;
+        function animate() {
+            const moving = updatePhysics();
+            draw();
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        // ========== MOUSE EVENTS ==========
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            return {
+                x: Math.min(Math.max((clientX - rect.left) * scaleX, 0), W),
+                y: Math.min(Math.max((clientY - rect.top) * scaleY, 0), H)
+            };
+        }
+        
+        function onPointerDown(e) {
+            if (!gameActive || !roundActive) return;
+            if (throwing) return;
+            if ((currentPlayer === 1 && p1BoulesRemaining === 0) || (currentPlayer === 2 && p2BoulesRemaining === 0)) return;
+            
+            e.preventDefault();
+            const pos = getCanvasCoords(e);
+            const throwCircleX = currentPlayer === 1 ? LEFT_BOUND + 30 : RIGHT_BOUND - 30;
+            const throwCircleY = GROUND_Y - 15;
+            
+            if (Math.hypot(pos.x - throwCircleX, pos.y - throwCircleY) < 25) {
+                aiming = true;
+                aimStart = { x: throwCircleX, y: throwCircleY };
+                aimCurrent = { x: pos.x, y: pos.y };
+            }
+        }
+        
+        function onPointerMove(e) {
+            if (!aiming) return;
+            e.preventDefault();
+            aimCurrent = getCanvasCoords(e);
+        }
+        
+        function onPointerUp(e) {
+            if (!aiming) { aiming = false; return; }
+            e.preventDefault();
+            if (aimStart && aimCurrent) {
+                const dx = aimStart.x - aimCurrent.x;
+                const dy = aimStart.y - aimCurrent.y;
+                const dragDistance = Math.min(200, Math.hypot(dx, dy));
+                const powerPercent = (dragDistance / 200) * 100;
+                if (powerPercent > 5) {
+                    throwing = true;
+                    throwBoule(dx, dy, powerPercent);
+                    setTimeout(() => { throwing = false; }, 100);
+                }
+            }
+            aiming = false;
+            aimStart = null;
+            aimCurrent = null;
+            updatePowerBar(0);
+        }
+        
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+        canvas.addEventListener('touchstart', onPointerDown);
+        window.addEventListener('touchmove', onPointerMove);
+        window.addEventListener('touchend', onPointerUp);
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+        
+        // Reset game
+        function resetGame() {
+            p1Score = 0;
+            p2Score = 0;
+            gameActive = true;
+            resetRound();
+            updateUI();
+            gameStatusSpan.innerHTML = "🪨 New game! Drag boule to throw";
+        }
+        
+        resetBtn.addEventListener('click', resetGame);
+        
+        // Initialize
+        resetRound();
+        animate();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+    "eid": 124545,
+    "name": "DELA CRUZ, GIO",
+    "status": "Active",
+    "business_unit": " Digital Innovation and Optimization",
+    "services": "IT Services",
+    "campaigns": "Campaign 2025",
+    "hired_date": "2022-01-15",
+    "hire_month": "January",
+    "employee_status": "Regular",
+    "termination_date": null,
+    "termination_month": null,
+    "reason_for_leaving": null,
+    "location": "Zapote",
+    "gender": "Male",
+    "rank": "Senior",
+    "appraisal_cycle": "Annual",
+    "t_rel": "3 yrs, 9 mos",
+    "t_grp": "3 - 4 Years",
+    "position_title": "Software Developer",
+    "year_hire": "2022",
+    "profile": "Non-medical"
+}
